@@ -1,0 +1,28 @@
+# Render Blueprint: in Render, New → Blueprint → pick this repository.
+# A persistent disk keeps the database and uploads across deploys (disks need a paid instance type).
+services:
+  - type: web
+    name: studyflow-ai
+    runtime: docker
+    plan: starter
+    healthCheckPath: /api/health
+    disk:
+      name: studyflow-data
+      mountPath: /data
+      sizeGB: 5
+    envVars:
+      - key: DATA_DIR
+        value: /data
+      - key: TRUST_PROXY
+        value: "1"
+      # Fill these in the Render dashboard (they are never stored in the repository):
+      - key: APP_URL          # e.g. https://studyflow-ai.onrender.com
+        sync: false
+      - key: ANTHROPIC_API_KEY
+        sync: false
+      - key: ADMIN_EMAIL      # your email: only this account becomes admin
+        sync: false
+      - key: ALLOWED_EMAILS   # who may register, comma-separated (empty = anyone; your API key pays for their AI use)
+        sync: false
+      - key: SMTP_URL         # optional, for password-reset emails
+        sync: false
