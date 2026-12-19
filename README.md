@@ -8,6 +8,9 @@
 
 Every AI answer cites the course page it came from.
 
+**[Visit the website and watch how it works](https://aymndev.github.io/studyflow-ai/en/)**<br>
+Also in [French](https://aymndev.github.io/studyflow-ai/) and [Arabic](https://aymndev.github.io/studyflow-ai/ar/)
+
 ![Node.js 20+](https://img.shields.io/badge/Node.js-20%2B-5FA04E?logo=nodedotjs&logoColor=white)
 ![React 19](https://img.shields.io/badge/React-19-149ECA?logo=react&logoColor=white)
 ![SQLite](https://img.shields.io/badge/SQLite-full--text_search-003B57?logo=sqlite&logoColor=white)
