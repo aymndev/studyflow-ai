@@ -1,0 +1,3 @@
+User-agent: *
+Allow: /
+Sitemap: https://aymndev.github.io/studyflow-ai/sitemap.xml
