@@ -38,6 +38,7 @@ export function Ring({ value = 0, size = 72, stroke = 7, label, color }) {
 }
 
 export function Modal({ open, onClose, title, children, size, footer }) {
+  const { t } = useApp();
   useEffect(() => {
     if (!open) return;
     const onKey = (e) => e.key === 'Escape' && onClose?.();
@@ -51,10 +52,10 @@ export function Modal({ open, onClose, title, children, size, footer }) {
       <div className={`modal ${size || ''}`} role="dialog" aria-modal="true" aria-label={title}>
         <div className="modal-head">
           <h2>{title}</h2>
-          <button className="btn ghost icon sm" onClick={onClose} aria-label="Close"><X size={18} /></button>
+          <button className="btn ghost icon sm" onClick={onClose} aria-label={t('close')}><X size={18} /></button>
         </div>
         {children}
-        {footer && <div className="row" style={{ justifyContent: 'flex-end', marginTop: 20 }}>{footer}</div>}
+        {footer && <div className="modal-foot">{footer}</div>}
       </div>
     </div>,
     document.body,
@@ -72,7 +73,7 @@ export function Empty({ icon: Icon = Inbox, title, children, action }) {
   );
 }
 
-export function Spinner({ lg }) { return <span className={`spinner ${lg ? 'lg' : ''}`} aria-label="Loading" />; }
+export function Spinner({ lg }) { return <span className={`spinner ${lg ? 'lg' : ''}`} role="status" aria-label="…" />; }
 
 export function Loading({ label }) {
   return <div className="empty"><Spinner lg /><p style={{ marginTop: 12 }}>{label}</p></div>;
@@ -109,14 +110,17 @@ export function Seg({ options, value, onChange }) {
   );
 }
 
-export function AiOffNotice() {
-  const { aiEnabled, t } = useApp();
-  if (aiEnabled !== false) return null;
-  return <div className="notice warn" style={{ marginBottom: 16 }}><AlertTriangle size={18} /><span>{t('ai_off')}</span></div>;
+/** The administrator learns what to set; students only see a plain sentence, where AI is the point of the page. */
+export function AiOffNotice({ adminOnly = false }) {
+  const { aiEnabled, user, t } = useApp();
+  const admin = user?.role === 'admin';
+  if (aiEnabled !== false || (adminOnly && !admin)) return null;
+  return <div className="notice warn" style={{ marginBottom: 16 }}><AlertTriangle size={18} /><span>{t(admin ? 'ai_off' : AI_OFF)}</span></div>;
 }
 
 export function PlanLocked({ children }) {
-  return <div className="notice"><Sparkles size={18} /><span>{children} <a href="/settings?tab=plan" style={{ color: 'var(--brand)', fontWeight: 650 }}>Voir les abonnements →</a></span></div>;
+  const { t } = useApp();
+  return <div className="notice"><Sparkles size={18} /><span>{children} <a href="/settings?tab=plan" style={{ color: 'var(--brand)', fontWeight: 650 }}>{t('Voir les abonnements →')}</a></span></div>;
 }
 
 export function BarChart({ data, valueLabel = (v) => v, height = 140 }) {
@@ -149,4 +153,10 @@ export function timeAgo(s, locale = 'fr') {
   return rtf.format(-Math.round(diff / 86400), 'day');
 }
 
+// French keys for t(): document kinds, extracted items, notes, processing states, plan limits and features.
+export const ITEM_LABEL = { definition: 'Définition', formula: 'Formule', concept: 'Concept', example: 'Exemple', exercise: 'Exercice', question: 'Question', note: 'Note', highlight: 'Surlignage', bookmark: 'Signet', explanation: 'Explication', favorite_exercise: 'Exercice favori' };
+export const STATUS_LABEL = { queued: 'En file', extracting: 'Extraction', ocr: 'OCR', indexing: 'Indexation', structuring: 'Analyse IA', ready: 'Prêt', error: 'Erreur' };
+export const LIMIT_LABEL = { uploads_per_month: 'Imports / mois', ai_messages_per_day: 'Messages IA / jour', quizzes_per_month: 'Quiz / mois', max_file_mb: 'Taille max. par fichier (Mo)' };
+export const FEATURE_LABEL = { solver: 'Solveur d’exercices', exams: 'Simulations d’examen', flashcards: 'Flashcards', revision: 'Mode Rattrapage', audio: 'Explications audio', explanations: 'Explications', ai_structuring: 'Analyse IA', analytics: 'Statistiques' };
+export const AI_OFF = 'Les explications par IA ne sont pas encore activées sur ce serveur. La lecture, la recherche, les cartes et les plans de révision fonctionnent.';
 export const KIND_LABEL = { course: 'Cours', td: 'TD / Série', tp: 'TP', exam: 'Examen', notes: 'Mémo', other: 'Autre' };

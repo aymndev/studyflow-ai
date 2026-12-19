@@ -10,8 +10,8 @@ function normalize(s) {
   return s.toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '');
 }
 
-/** Build a safe FTS5 MATCH expression from free text. */
-export function buildFtsQuery(q) {
+/** Build a safe FTS5 MATCH expression from free text. typing: the last word may be unfinished, so short ones match as a prefix too. */
+export function buildFtsQuery(q, { typing = false } = {}) {
   const terms = normalize(q)
     .replace(/[^\p{L}\p{N}\s]/gu, ' ')
     .split(/\s+/)
@@ -19,7 +19,8 @@ export function buildFtsQuery(q) {
     .slice(0, 24);
   const uniq = [...new Set(terms)];
   if (!uniq.length) return null;
-  return uniq.map((t) => (t.length >= 4 ? `"${t}"*` : `"${t}"`)).join(' OR ');
+  const last = typing && !/\s$/.test(q) ? terms.at(-1) : null;
+  return uniq.map((t) => (t.length >= 4 || t === last ? `"${t}"*` : `"${t}"`)).join(' OR ');
 }
 
 /** Detect explicit references like "page 12", "p. 7", "diapo 3". */
@@ -29,11 +30,11 @@ export function parsePageRef(q) {
 }
 
 /**
- * Search pages. scope: { userId, moduleId?, documentId?, documentIds? }.
+ * Search pages. scope: { userId, moduleId?, documentId?, typing? }.
  * Returns [{ document_id, page_no, title, snippet, text, score }].
  */
 export function searchPages(q, scope, limit = 8) {
-  const fts = buildFtsQuery(q);
+  const fts = buildFtsQuery(q, { typing: scope.typing });
   if (!fts) return [];
   const where = ['pages_fts MATCH ?', 'user_id = ?'];
   const args = [fts, scope.userId];
@@ -41,7 +42,7 @@ export function searchPages(q, scope, limit = 8) {
   if (scope.documentId) { where.push('document_id = ?'); args.push(scope.documentId); }
   const rows = db.prepare(`
     SELECT document_id, page_no, title, text,
-           snippet(pages_fts, 0, '«', '»', ' … ', 18) AS snippet,
+           snippet(pages_fts, 0, char(57344), char(57345), ' … ', 18) AS snippet,
            bm25(pages_fts) AS score
     FROM pages_fts WHERE ${where.join(' AND ')}
     ORDER BY score LIMIT ?`).all(...args, limit);

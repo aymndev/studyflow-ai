@@ -25,11 +25,12 @@ export function startWorker() {
   db.prepare("UPDATE documents SET status = 'queued' WHERE status IN ('extracting','ocr','indexing','structuring')").run();
   const tick = async () => {
     if (stopped) return;
+    let worked = false;
     if (!running) {
       running = true;
-      try { await runNext(); } finally { running = false; }
+      try { worked = await runNext(); } finally { running = false; }
     }
-    setTimeout(tick, 700);
+    setTimeout(tick, worked ? 10 : 700); // a full queue is worked through without pauses
   };
   tick();
 }
@@ -60,6 +61,17 @@ const setDoc = (id, fields) => {
   const keys = Object.keys(fields);
   db.prepare(`UPDATE documents SET ${keys.map((k) => `${k} = ?`).join(', ')} WHERE id = ?`).run(...keys.map((k) => fields[k]), id);
 };
+
+/** What the student reads when a file cannot be processed. Tool output names server folders, so it stays in the log. */
+export function documentError(err) {
+  const raw = `${err.message}\n${err.stderr || ''}`;
+  if (/Incorrect password/i.test(raw)) return 'This PDF is protected by a password. Remove the password and upload it again.';
+  if (/stream is empty/i.test(raw)) return 'This file is empty (0 bytes). Upload it again.';
+  if (/^Command failed|Could not read PDF page count|ENOENT/.test(raw)) return 'This PDF is damaged or unreadable. Export it again, then upload the new file.';
+  return String(err.message).slice(0, 500);
+}
+// Errors saved by earlier versions may still contain the raw tool output.
+for (const d of db.prepare("SELECT id, error FROM documents WHERE error LIKE 'Command failed%'").all()) db.prepare('UPDATE documents SET error = ? WHERE id = ?').run(documentError({ message: d.error }), d.id);
 
 async function processDocument({ documentId, forceRules = false }) {
   const doc = db.prepare('SELECT * FROM documents WHERE id = ?').get(documentId);
@@ -126,7 +138,7 @@ async function processDocument({ documentId, forceRules = false }) {
     }
     setDoc(doc.id, { status: 'ready', progress: 100, structured_by: by });
   } catch (err) {
-    setDoc(doc.id, { status: 'error', error: String(err.message).slice(0, 500) });
+    setDoc(doc.id, { status: 'error', error: documentError(err) });
     throw err;
   }
 }

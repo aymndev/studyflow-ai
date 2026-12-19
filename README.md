@@ -81,7 +81,7 @@ sudo apt install poppler-utils
 Then:
 
 ```bash
-git clone https://github.com/aymndev/studyflow-ai.git
+git clone --depth 1 https://github.com/aymndev/studyflow-ai.git
 cd studyflow-ai
 npm run setup          # install everything and build the web app
 cp .env.example .env   # your settings
@@ -226,12 +226,15 @@ flowchart LR
 npm run dev                # server with auto-reload on :4000
 npm --prefix web run dev   # web app with hot reload on :5173
 npm test                   # all tests; AI calls go to a local stand-in, so they cost nothing
+npm run website            # builds the presentation website into website/dist
+npm run website:preview    # shows it on http://localhost:4300
 ```
 
 ```
 server/     API routes, and services for PDF, search, AI, plans and spaced repetition
 web/        React app: pages, components, translations, styles
 scripts/    Bulk course import
+website/    Presentation website: texts, design and page builder (the videos are on the gh-pages branch)
 tests/      API, sign-up and unit tests
 ```
 
@@ -242,7 +245,7 @@ tests/      API, sign-up and unit tests
   payments.
 - **AI testing:** the AI features have been tested against a local stand-in, not yet with a real key.
 - **Scans need the AI key.** There is no offline text recognition.
-- **Translations:** menus and main labels are in all three languages, but some page text is still only in French.
+- **Translations:** the whole interface is in French, English and Arabic. Courses stay in the language you uploaded.
 - **Phones:** it installs from the browser. There is no Play Store or App Store version.
 - **No promises:** the revision plan helps you prepare. It doesn't guarantee a result.
 
@@ -250,7 +253,7 @@ tests/      API, sign-up and unit tests
 
 Bug reports, ideas and pull requests are welcome. Good places to start:
 
-- translating the page text that is still only in French
+- improving a translation in `web/src/i18n-text.js`
 - testing the AI features with a real key
 - trying the `Dockerfile` on a hosting provider
 

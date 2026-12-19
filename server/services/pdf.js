@@ -44,16 +44,21 @@ export function needsOcr(text) {
   return (text || '').replace(/\s+/g, '').length < 25;
 }
 
+const rendering = new Map(); // output path → promise, so simultaneous requests share one render
+
 /** Render one page to PNG (cached). Returns absolute path. */
-export async function renderPage(file, docId, pageNo, dpi = 110) {
+export function renderPage(file, docId, pageNo, dpi = 110) {
   const dir = path.join(cacheDir, String(docId));
   fs.mkdirSync(dir, { recursive: true });
   const out = path.join(dir, `p${pageNo}-${dpi}.png`);
-  if (fs.existsSync(out)) return out;
+  if (rendering.has(out)) return rendering.get(out);
+  if (fs.existsSync(out)) return Promise.resolve(out);
   const prefix = path.join(dir, `tmp-${pageNo}-${dpi}-${process.pid}`);
-  await run('pdftoppm', ['-f', String(pageNo), '-l', String(pageNo), '-r', String(dpi), '-png', '-singlefile', file, prefix], { maxBuffer: MAX_BUF });
-  fs.renameSync(`${prefix}.png`, out);
-  return out;
+  const job = run('pdftoppm', ['-f', String(pageNo), '-l', String(pageNo), '-r', String(dpi), '-png', '-singlefile', file, prefix], { maxBuffer: MAX_BUF })
+    .then(() => { fs.renameSync(`${prefix}.png`, out); return out; })
+    .finally(() => rendering.delete(out));
+  rendering.set(out, job);
+  return job;
 }
 
 export function storedPath(doc) {

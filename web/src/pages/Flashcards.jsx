@@ -3,7 +3,7 @@ import { Link, useSearchParams } from 'react-router-dom';
 import { Layers, Play, FileText, Plus, PartyPopper, Volume2 } from 'lucide-react';
 import { api } from '../api.js';
 import { useApp, useFetch } from '../store.jsx';
-import { Card, Empty, Loading, Modal, Progress, BarChart } from '../components/ui.jsx';
+import { Card, Empty, Loading, Modal, Progress, BarChart, ITEM_LABEL } from '../components/ui.jsx';
 import { Markdown } from '../components/Markdown.jsx';
 import { useSpeaker } from '../components/speech.js';
 
@@ -36,8 +36,8 @@ function Review({ moduleId, onExit }) {
 
   if (!cards) return <Loading />;
   if (i >= cards.length) return (
-    <Card><Empty icon={PartyPopper} title={cards.length ? 'Session terminée !' : 'Aucune carte à réviser maintenant'} action={<button className="btn primary" onClick={onExit}>{t('back')}</button>}>
-      {cards.length ? `${done.know} sues · ${done.dont} à revoir. Les cartes reviendront au bon moment (répétition espacée).` : 'Reviens plus tard : les intervalles s’allongent à chaque bonne réponse.'}
+    <Card><Empty icon={PartyPopper} title={t(cards.length ? 'Séance terminée !' : 'Aucune carte à réviser maintenant')} action={<button className="btn primary" onClick={onExit}>{t('back')}</button>}>
+      {cards.length ? t('{k} sues · {d} à revoir. Les cartes reviendront au bon moment (répétition espacée).', { k: done.know, d: done.dont }) : t('Reviens plus tard : les intervalles s’allongent à chaque bonne réponse.')}
     </Empty></Card>
   );
   const c = cards[i];
@@ -48,12 +48,12 @@ function Review({ moduleId, onExit }) {
         <span className="subtle">{i + 1} / {cards.length}</span>
       </div>
       <div style={{ maxWidth: 640, margin: '0 auto 14px' }}><Progress value={(i / cards.length) * 100} height={5} /></div>
-      <div className={`flip ${flipped ? 'flipped' : ''}`} onClick={() => setFlipped(!flipped)} role="button" tabIndex={0} aria-label="Retourner la carte">
+      <div className={`flip ${flipped ? 'flipped' : ''}`} onClick={() => setFlipped(!flipped)} role="button" tabIndex={0} aria-label={t('Retourner la carte')}>
         <div className="flip-inner">
           <div className="flip-face front">
-            <span className="badge" style={{ marginBottom: 14 }}>{c.kind}</span>
+            <span className="badge" style={{ marginBottom: 14 }}>{t(ITEM_LABEL[c.kind] || c.kind)}</span>
             <div className="front-text"><Markdown text={c.front} /></div>
-            <span className="subtle" style={{ marginTop: 18 }}>Touche pour voir la réponse · Espace</span>
+            <span className="subtle" style={{ marginTop: 18 }}>{t('Touche pour voir la réponse · Espace')}</span>
           </div>
           <div className="flip-face back">
             <div style={{ width: '100%', textAlign: 'start' }}><Markdown text={c.back} /></div>
@@ -66,7 +66,7 @@ function Review({ moduleId, onExit }) {
       </div>
       {flipped ? (
         <div className="grade-row">
-          <button className="btn" onClick={() => grade(0)} style={{ color: 'var(--bad)' }}>{t('dont_know')}<small>1 · 10 min</small></button>
+          <button className="btn" onClick={() => grade(0)} style={{ color: 'var(--bad)' }}>{t('dont_know')}<small>1 · {t('{n} min', { n: 10 })}</small></button>
           <button className="btn" onClick={() => grade(1)}>{t('hard')}<small>2</small></button>
           <button className="btn" onClick={() => grade(2)} style={{ color: 'var(--good)' }}>{t('know')}<small>3</small></button>
           <button className="btn" onClick={() => grade(3)}>{t('easy')}<small>4</small></button>
@@ -90,43 +90,43 @@ export default function Flashcards() {
   const days = Array.from({ length: 14 }, (_, k) => {
     const day = new Date(Date.now() - (13 - k) * 86400000).toISOString().slice(0, 10);
     const r = stats.data?.days.find((x) => x.day === day);
-    return { key: day, label: day.slice(8), value: r?.n || 0, tip: `${day}: ${r?.n || 0} révisions, ${r?.good || 0} sues`, muted: k !== 13 };
+    return { key: day, label: day.slice(8), value: r?.n || 0, tip: t('{d} : {n} révisions, {k} sues', { d: day, n: r?.n || 0, k: r?.good || 0 }), muted: k !== 13 };
   });
   const totalDue = decks.data.decks.reduce((a, d) => a + (d.due || 0), 0);
   return (
     <div>
       <div className="page-head">
-        <div><h1>{t('flashcards')}</h1><p>Définitions, formules et concepts tirés de tes cours, révisés par répétition espacée.</p></div>
-        <button className="btn primary lg" disabled={!totalDue} onClick={() => setParams({ review: '1' })}><Play size={18} /> Réviser tout ({totalDue})</button>
+        <div><h1>{t('flashcards')}</h1><p>{t('Définitions, formules et concepts tirés de tes cours, révisés par répétition espacée.')}</p></div>
+        <button className="btn primary lg" disabled={!totalDue} onClick={() => setParams({ review: '1' })}><Play size={18} /> {t('Réviser tout ({n})', { n: totalDue })}</button>
       </div>
       <div className="grid g4" style={{ marginBottom: 16 }}>
-        {[['Total', s.total], ['Apprises', s.learned], ['Maîtrisées (≥21 j)', s.mature], [t('due_cards'), s.due]].map(([l, v]) => <div key={l} className="card pad-sm stat"><span className="v">{v || 0}</span><span className="l">{l}</span></div>)}
+        {[[t('Total'), s.total], [t('Apprises'), s.learned], [t('Maîtrisées (≥21 j)'), s.mature], [t('due_cards'), s.due]].map(([l, v]) => <div key={l} className="card pad-sm stat"><span className="v">{v || 0}</span><span className="l">{l}</span></div>)}
       </div>
       <div className="grid g2">
-        <Card title="Paquets par module" icon={Layers}>
+        <Card title={t('Paquets par module')} icon={Layers}>
           {decks.data.decks.length === 0 ? <Empty title={t('no_data')} /> : (
             <div className="list">{decks.data.decks.map((d) => (
               <div key={d.module_id} className="list-item">
                 <span className="mod-swatch" style={{ background: d.color }} />
-                <div className="grow" style={{ minWidth: 0 }}><b className="truncate" style={{ display: 'block' }}>{d.name}</b><span className="subtle">{d.total} cartes · {d.new || 0} nouvelles · {d.mature || 0} maîtrisées</span></div>
+                <div className="grow" style={{ minWidth: 0 }}><b className="truncate" style={{ display: 'block' }}>{d.name}</b><span className="subtle">{t('{n} cartes · {a} nouvelles · {m} maîtrisées', { n: d.total, a: d.new || 0, m: d.mature || 0 })}</span></div>
                 {d.due > 0 && <span className="badge brand">{d.due}</span>}
-                <button className="btn ghost icon sm" title="Ajouter une carte" onClick={() => setAdding(d.module_id)}><Plus size={15} /></button>
+                <button className="btn ghost icon sm" title={t('Ajouter une carte')} onClick={() => setAdding(d.module_id)}><Plus size={15} /></button>
                 <button className="btn sm" disabled={!d.due} onClick={() => setParams({ module: String(d.module_id) })}><Play size={14} /></button>
               </div>
             ))}</div>
           )}
         </Card>
-        <Card title="Révisions (14 jours)" icon={Layers}>
-          <BarChart data={days} valueLabel={(v) => `${v} cartes`} />
-          {!!stats.data?.upcoming.length && <p className="subtle" style={{ marginTop: 10 }}>À venir : {stats.data.upcoming.map((u) => `${u.day.slice(5)} (${u.n})`).join(' · ')}</p>}
+        <Card title={t('Révisions (14 jours)')} icon={Layers}>
+          <BarChart data={days} valueLabel={(v) => t('{n} cartes', { n: v })} />
+          {!!stats.data?.upcoming.length && <p className="subtle" style={{ marginTop: 10 }}>{t('À venir : {x}', { x: stats.data.upcoming.map((u) => `${u.day.slice(5)} (${u.n})`).join(' · ') })}</p>}
         </Card>
       </div>
-      <Modal open={!!adding} onClose={() => setAdding(null)} title="Nouvelle carte" footer={<>
+      <Modal open={!!adding} onClose={() => setAdding(null)} title={t('Nouvelle carte')} footer={<>
         <button className="btn" onClick={() => setAdding(null)}>{t('cancel')}</button>
-        <button className="btn primary" disabled={!f.front || !f.back} onClick={async () => { try { await api.post('/flashcards', { module_id: adding, ...f }); setF({ front: '', back: '' }); setAdding(null); decks.reload(); toast('Carte ajoutée', 'success'); } catch (e) { toast(e.message, 'error'); } }}>{t('save')}</button>
+        <button className="btn primary" disabled={!f.front || !f.back} onClick={async () => { try { await api.post('/flashcards', { module_id: adding, ...f }); setF({ front: '', back: '' }); setAdding(null); decks.reload(); toast(t('Carte ajoutée'), 'success'); } catch (e) { toast(e.message, 'error'); } }}>{t('save')}</button>
       </>}>
-        <div className="field"><label className="label">Recto (question / terme)</label><input className="input" value={f.front} onChange={(e) => setF({ ...f, front: e.target.value })} /></div>
-        <div className="field"><label className="label">Verso (réponse, Markdown/LaTeX)</label><textarea className="textarea" value={f.back} onChange={(e) => setF({ ...f, back: e.target.value })} /></div>
+        <div className="field"><label className="label">{t('Recto (question / terme)')}</label><input className="input" value={f.front} onChange={(e) => setF({ ...f, front: e.target.value })} /></div>
+        <div className="field"><label className="label">{t('Verso (réponse, Markdown/LaTeX)')}</label><textarea className="textarea" value={f.back} onChange={(e) => setF({ ...f, back: e.target.value })} /></div>
       </Modal>
     </div>
   );

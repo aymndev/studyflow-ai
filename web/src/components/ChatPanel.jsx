@@ -4,6 +4,7 @@ import { Send, Square, Mic, MicOff, Volume2, VolumeX, Bookmark, FileText, Sparkl
 import { api, stream } from '../api.js';
 import { useApp } from '../store.jsx';
 import { Markdown } from './Markdown.jsx';
+import { AI_OFF } from './ui.jsx';
 import { useSpeaker, useDictation } from './speech.js';
 import { EXPLAIN_LANGS } from '../i18n.js';
 
@@ -65,8 +66,8 @@ export default function ChatPanel({ moduleId, documentId, pageNo, lessonId, kind
   const stop = () => { abortRef.current?.(); setBusy(false); setMessages((m) => { const c = [...m]; if (c.length) c[c.length - 1] = { ...c[c.length - 1], pending: false }; return c; }); };
 
   const saveAnswer = async (m) => {
-    await api.post('/study/notes', { kind: 'explanation', title: messages[messages.indexOf(m) - 1]?.content?.slice(0, 120) || 'Explication', content: m.content, module_id: moduleId ?? null, document_id: documentId ?? null, page_no: pageNo ?? null });
-    toast('Explication enregistrée dans ton espace', 'success');
+    await api.post('/study/notes', { kind: 'explanation', title: messages[messages.indexOf(m) - 1]?.content?.slice(0, 120) || t('Explication'), content: m.content, module_id: moduleId ?? null, document_id: documentId ?? null, page_no: pageNo ?? null });
+    toast(t('Explication enregistrée dans ton espace'), 'success');
   };
 
   const loadHistory = async () => {
@@ -88,8 +89,8 @@ export default function ChatPanel({ moduleId, documentId, pageNo, lessonId, kind
           <select className="select" style={{ height: 30, width: 'auto', fontSize: '.78rem', padding: '0 8px' }} value={lang} onChange={(e) => setLang(e.target.value)} aria-label={t('explanation_language')}>
             {EXPLAIN_LANGS.map((l) => <option key={l.code} value={l.code}>{l.label}</option>)}
           </select>
-          <button className="btn ghost icon sm" title="History" onClick={loadHistory}><History size={16} /></button>
-          <button className="btn ghost icon sm" title="New" onClick={() => { setConvId(null); setMessages([]); }}><Plus size={16} /></button>
+          <button className="btn ghost icon sm" title={t('history')} aria-label={t('history')} onClick={loadHistory}><History size={16} /></button>
+          <button className="btn ghost icon sm" title={t('Nouvelle conversation')} aria-label={t('Nouvelle conversation')} onClick={() => { setConvId(null); setMessages([]); }}><Plus size={16} /></button>
         </div>
       </div>
 
@@ -106,7 +107,7 @@ export default function ChatPanel({ moduleId, documentId, pageNo, lessonId, kind
           {messages.length === 0 && (
             <div className="empty" style={{ padding: compact ? 16 : 32 }}>
               <Sparkles size={32} />
-              <p style={{ maxWidth: 320, margin: '8px auto 0' }}>{aiEnabled === false ? t('ai_off') : 'Je réponds à partir de tes documents, avec les pages sources. Interromps-moi à tout moment.'}</p>
+              <p style={{ maxWidth: 320, margin: '8px auto 0' }}>{aiEnabled === false ? t(AI_OFF) : t('Je réponds à partir de tes documents, avec les pages sources. Interromps-moi à tout moment.')}</p>
             </div>
           )}
           {messages.map((m, i) => m.role === 'user' ? (
@@ -129,7 +130,7 @@ export default function ChatPanel({ moduleId, documentId, pageNo, lessonId, kind
                 <div className="msg-tools">
                   {speaker.supported && <button className="btn ghost icon sm" title={t('listen')} onClick={() => (speaker.speaking ? speaker.stop() : speaker.speak(m.content, lang))}>{speaker.speaking ? <VolumeX size={15} /> : <Volume2 size={15} />}</button>}
                   <button className="btn ghost icon sm" title={t('save_explanation')} onClick={() => saveAnswer(m)}><Bookmark size={15} /></button>
-                  <button className="btn ghost icon sm" title="Copy" onClick={() => { navigator.clipboard?.writeText(m.content); toast('Copié', 'success'); }}><Copy size={15} /></button>
+                  <button className="btn ghost icon sm" title={t('Copier')} aria-label={t('Copier')} onClick={() => { navigator.clipboard?.writeText(m.content); toast(t('Copié'), 'success'); }}><Copy size={15} /></button>
                 </div>
               )}
             </div>
@@ -149,13 +150,13 @@ export default function ChatPanel({ moduleId, documentId, pageNo, lessonId, kind
             disabled={aiEnabled === false}
           />
           {dictation.supported && (
-            <button className={`btn icon sm ${dictation.listening ? 'primary' : 'ghost'}`} title="Dictée" onClick={() => (dictation.listening ? dictation.stop() : dictation.start())}>
+            <button className={`btn icon sm ${dictation.listening ? 'primary' : 'ghost'}`} title={t('Dictée')} onClick={() => (dictation.listening ? dictation.stop() : dictation.start())}>
               {dictation.listening ? <MicOff size={16} /> : <Mic size={16} />}
             </button>
           )}
           {busy
             ? <button className="btn icon sm" onClick={stop} title={t('stop')}><Square size={14} /></button>
-            : <button className="btn primary icon sm" onClick={() => send()} disabled={!input.trim() || aiEnabled === false} title="Send"><Send size={15} /></button>}
+            : <button className="btn primary icon sm" onClick={() => send()} disabled={!input.trim() || aiEnabled === false} title={t('Envoyer')} aria-label={t('Envoyer')}><Send size={15} /></button>}
         </div>
       </div>
     </div>

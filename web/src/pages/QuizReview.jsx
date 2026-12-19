@@ -6,9 +6,9 @@ import { Markdown } from '../components/Markdown.jsx';
 
 const ICON = { correct: [CheckCircle2, 'var(--good)', 'Correct'], wrong: [XCircle, 'var(--bad)', 'Faux'], partial: [MinusCircle, 'var(--warn)', 'Partiel'], needs_review: [HelpCircle, 'var(--text-3)', 'À auto-évaluer'] };
 
-function fmtAnswer(q) {
+function fmtAnswer(q, t) {
   const a = q.your_answer;
-  if (a == null || a === '' || (Array.isArray(a) && !a.length)) return '_(pas de réponse)_';
+  if (a == null || a === '' || (Array.isArray(a) && !a.length)) return `_${t('(pas de réponse)')}_`;
   if (Array.isArray(a)) return a.map((i) => `**${String.fromCharCode(65 + i)}.** ${q.options[i]}`).join('\n\n');
   if (q.type === 'code') return '```\n' + a + '\n```';
   return String(a);
@@ -32,14 +32,14 @@ export default function QuizReview() {
           <div className="grow">
             <div className="subtle">{t('review')} · {official ? t('official') : t('ai_generated')}</div>
             <h1>{data.quiz.title}</h1>
-            <p className="muted" style={{ margin: '4px 0 10px' }}>{t('score')} : <b>{data.attempt.score} / {data.attempt.max_score}</b>{counts.needs_review ? ` (sans les ${counts.needs_review} question(s) à auto-évaluer)` : ''}</p>
+            <p className="muted" style={{ margin: '4px 0 10px' }}>{t('score')} : <b>{data.attempt.score} / {data.attempt.max_score}</b>{counts.needs_review ? ` ${t('(sans les {n} question(s) à auto-évaluer)', { n: counts.needs_review })}` : ''}</p>
             <div className="row wrap" style={{ gap: 6 }}>
-              {Object.entries(counts).map(([k, n]) => { const [I, c, l] = ICON[k]; return <span key={k} className="badge"><I size={13} color={c} /> {n} {l}</span>; })}
+              {Object.entries(counts).map(([k, n]) => { const [I, c, l] = ICON[k]; return <span key={k} className="badge"><I size={13} color={c} /> {n} {t(l)}</span>; })}
             </div>
           </div>
           <div className="col" style={{ gap: 6 }}>
-            <button className="btn" onClick={() => nav(`/quizzes/${data.quiz.id}/take?mode=test`)}><RotateCcw size={16} /> Refaire</button>
-            <Link className="btn ghost" to={`/modules/${data.quiz.module_id}`}><BookOpen size={16} /> Module</Link>
+            <button className="btn" onClick={() => nav(`/quizzes/${data.quiz.id}/take?mode=test`)}><RotateCcw size={16} /> {t('Refaire')}</button>
+            <Link className="btn ghost" to={`/modules/${data.quiz.module_id}`}><BookOpen size={16} /> {t('Module')}</Link>
           </div>
         </div>
       </div>
@@ -51,7 +51,7 @@ export default function QuizReview() {
               <div key={r.concept} className="list-item">
                 <span className="grow"><b>{r.concept}</b></span>
                 {r.lesson && <Link className="btn sm" to={`/lessons/${r.lesson.id}`}><BookOpen size={14} /> {r.lesson.title}</Link>}
-                <Link className="btn sm ghost" to={`/modules/${data.quiz.module_id}?tab=chat&ask=${encodeURIComponent(`J'ai fait des erreurs sur « ${r.concept} ». Réexplique-le autrement, plus simplement, puis donne-moi un exercice facile.`)}`}><MessageSquare size={14} /> Réexpliquer</Link>
+                <Link className="btn sm ghost" to={`/modules/${data.quiz.module_id}?tab=chat&ask=${encodeURIComponent(t('J’ai fait des erreurs sur « {x} ». Réexplique-le autrement, plus simplement, puis donne-moi un exercice facile.', { x: r.concept }))}`}><MessageSquare size={14} /> {t('Réexpliquer')}</Link>
               </div>
             ))}
           </div>
@@ -64,7 +64,7 @@ export default function QuizReview() {
           return (
             <div key={i} className="card">
               <div className="row between" style={{ marginBottom: 8 }}>
-                <span className="row" style={{ gap: 8 }}><I size={20} color={c} /><b>Question {i + 1}</b><span className="subtle">{l} · {q.result.earned}/{q.result.points} pt</span></span>
+                <span className="row" style={{ gap: 8 }}><I size={20} color={c} /><b>{t('Question {n}', { n: i + 1 })}</b><span className="subtle">{t(l)} · {q.result.earned}/{q.result.points} pt</span></span>
                 <span className="row" style={{ gap: 6 }}>{q.concept && <span className="badge">{q.concept}</span>}{q.source_document_id && <Link className="source-chip" to={`/documents/${q.source_document_id}?page=${q.source_page}`}><FileText size={12} /> p.{q.source_page}</Link>}</span>
               </div>
               <Markdown text={q.prompt} />
@@ -73,18 +73,18 @@ export default function QuizReview() {
                   {q.options.map((o, j) => {
                     const sel = (q.your_answer || []).includes(j);
                     const ok = (q.correct_indices || []).includes(j);
-                    return <div key={j} className={`opt ${ok ? 'correct' : sel ? 'wrong' : ''}`} style={{ cursor: 'default' }}><span className="key">{String.fromCharCode(65 + j)}</span><span className="grow"><Markdown text={o} /></span>{sel && <span className="subtle">ton choix</span>}</div>;
+                    return <div key={j} className={`opt ${ok ? 'correct' : sel ? 'wrong' : ''}`} style={{ cursor: 'default' }}><span className="key">{String.fromCharCode(65 + j)}</span><span className="grow"><Markdown text={o} /></span>{sel && <span className="subtle">{t('ton choix')}</span>}</div>;
                   })}
                 </div>
               ) : (
                 <div className="grid g2" style={{ marginTop: 10, gap: 10 }}>
-                  <div className="term"><b>Ta réponse</b><Markdown text={fmtAnswer(q)} /></div>
-                  {!official && <div className="term"><b>Réponse attendue</b><Markdown text={q.answer || '—'} /></div>}
+                  <div className="term"><b>{t('Ta réponse')}</b><Markdown text={fmtAnswer(q, t)} /></div>
+                  {!official && <div className="term"><b>{t('Réponse attendue')}</b><Markdown text={q.answer || '—'} /></div>}
                 </div>
               )}
-              {q.result.feedback && <div className={`feedback ${q.result.status === 'correct' ? 'good' : 'bad'}`}><b>Correction :</b> <Markdown text={q.result.feedback} /></div>}
+              {q.result.feedback && <div className={`feedback ${q.result.status === 'correct' ? 'good' : 'bad'}`}><b>{t('Correction :')}</b> <Markdown text={q.result.feedback} /></div>}
               {q.explanation && <div className="feedback" style={{ background: 'var(--surface-2)' }}><Markdown text={q.explanation} /></div>}
-              {official && q.result.status === 'needs_review' && <p className="subtle" style={{ marginTop: 8 }}>Examen officiel : pas de corrigé enregistré. <Link style={{ color: 'var(--brand)' }} to={`/solver?document=${q.source_document_id}&page=${q.source_page}`}>Demander une correction détaillée au solveur →</Link></p>}
+              {official && q.result.status === 'needs_review' && <p className="subtle" style={{ marginTop: 8 }}>{t('Examen officiel : pas de corrigé enregistré.')} <Link style={{ color: 'var(--brand)' }} to={`/solver?document=${q.source_document_id}&page=${q.source_page}`}>{t('Demander une correction détaillée au solveur →')}</Link></p>}
             </div>
           );
         })}

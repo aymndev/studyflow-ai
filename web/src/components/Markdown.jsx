@@ -33,6 +33,9 @@ export function renderMarkdown(src) {
   return DOMPurify.sanitize(html, { ADD_ATTR: ['data-cite', 'target'], ADD_TAGS: ['details', 'summary'] });
 }
 
+/** Course text keeps its own direction: French inside the Arabic interface reads left to right, and the reverse. */
+export const textDir = (s) => (/[\u0600-\u06FF]/.test(s || '') ? 'rtl' : /[A-Za-zÀ-ÿ]{3}/.test(s || '') ? 'ltr' : undefined);
+
 export const Markdown = memo(function Markdown({ text, onCite, className = '' }) {
   const html = useMemo(() => renderMarkdown(text), [text]);
   return (

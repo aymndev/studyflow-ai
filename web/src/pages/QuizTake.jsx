@@ -53,7 +53,7 @@ export default function QuizTake() {
     try { await api.post(`/quizzes/attempts/${state.attempt.id}/submit`, { answers }); nav(`/attempts/${state.attempt.id}`, { replace: true }); }
     catch (e) { toast(e.message, 'error'); setSubmitting(false); }
   }, [answers, state, submitting, nav, toast]);
-  const expire = useCallback(() => { toast('Temps écoulé — copie envoyée automatiquement', 'info'); submit(); }, [submit, toast]);
+  const expire = useCallback(() => { toast(t('Temps écoulé — copie envoyée automatiquement'), 'info'); submit(); }, [submit, toast, t]);
 
   if (error) return <ErrorState error={error} />;
   if (!state) return <Loading />;
@@ -75,15 +75,15 @@ export default function QuizTake() {
       </div>
 
       <div className="qnav" style={{ marginBottom: 16 }}>
-        {qs.map((_, i) => <button key={i} className={`${answered(i) ? 'answered' : ''} ${i === cur ? 'current' : ''} ${flags.has(i) ? 'flag' : ''}`} onClick={() => setCur(i)} aria-label={`Question ${i + 1}`}>{i + 1}</button>)}
+        {qs.map((_, i) => <button key={i} className={`${answered(i) ? 'answered' : ''} ${i === cur ? 'current' : ''} ${flags.has(i) ? 'flag' : ''}`} onClick={() => setCur(i)} aria-label={t('Question {n}', { n: i + 1 })}>{i + 1}</button>)}
       </div>
 
       <div className="card fade-in" key={cur}>
         <div className="row between" style={{ marginBottom: 10 }}>
-          <span className="badge brand">Question {cur + 1} · {q.points} pt{q.points > 1 ? 's' : ''}</span>
+          <span className="badge brand">{t('Question {n} · {p} pt', { n: cur + 1, p: q.points })}</span>
           <div className="row" style={{ gap: 6 }}>
-            {q.difficulty && <span className="badge">{q.difficulty}</span>}
-            <button className={`btn sm ${flags.has(cur) ? '' : 'ghost'}`} onClick={() => setFlags((f) => { const n = new Set(f); n.has(cur) ? n.delete(cur) : n.add(cur); return n; })}><Flag size={14} /> À revoir</button>
+            {q.difficulty && <span className="badge">{t({ easy: 'Facile', medium: 'Moyen', hard: 'Difficile' }[q.difficulty] || q.difficulty)}</span>}
+            <button className={`btn sm ${flags.has(cur) ? '' : 'ghost'}`} onClick={() => setFlags((f) => { const n = new Set(f); n.has(cur) ? n.delete(cur) : n.add(cur); return n; })}><Flag size={14} /> {t('À revoir')}</button>
           </div>
         </div>
         <Markdown text={q.prompt} />
@@ -95,18 +95,18 @@ export default function QuizTake() {
                 const cls = isRevealed ? (q.correct_indices.includes(i) ? 'correct' : sel ? 'wrong' : '') : sel ? 'selected' : '';
                 return <button key={i} type="button" className={`opt ${cls}`} onClick={() => setAnswer(cur, sel ? (answers[cur] || []).filter((x) => x !== i) : q.type === 'true_false' ? [i] : [...(answers[cur] || []), i])}><span className="key">{String.fromCharCode(65 + i)}</span><span className="grow"><Markdown text={o} /></span></button>;
               })}
-              {q.type === 'mcq' && <span className="subtle">Coche toutes les bonnes réponses.</span>}
+              {q.type === 'mcq' && <span className="subtle">{t('Coche toutes les bonnes réponses.')}</span>}
             </div>
           )}
-          {q.type === 'numeric' && <input className="input" style={{ maxWidth: 260 }} inputMode="decimal" placeholder="Valeur numérique" value={answers[cur] ?? ''} onChange={(e) => setAnswer(cur, e.target.value)} />}
-          {(q.type === 'short' || q.type === 'written') && <textarea className="textarea" rows={q.type === 'written' ? 9 : 3} dir="auto" placeholder="Ta réponse…" value={answers[cur] ?? ''} onChange={(e) => setAnswer(cur, e.target.value)} />}
-          {q.type === 'code' && <textarea className="textarea mono" rows={12} spellCheck={false} style={{ direction: 'ltr', textAlign: 'left' }} placeholder="# Ton code" value={answers[cur] ?? ''} onChange={(e) => setAnswer(cur, e.target.value)} onKeyDown={(e) => { if (e.key === 'Tab') { e.preventDefault(); const el = e.target; const s = el.selectionStart; const v = el.value.slice(0, s) + '    ' + el.value.slice(el.selectionEnd); setAnswer(cur, v); requestAnimationFrame(() => { el.selectionStart = el.selectionEnd = s + 4; }); } }} />}
+          {q.type === 'numeric' && <input className="input" style={{ maxWidth: 260 }} inputMode="decimal" placeholder={t('Valeur numérique')} value={answers[cur] ?? ''} onChange={(e) => setAnswer(cur, e.target.value)} />}
+          {(q.type === 'short' || q.type === 'written') && <textarea className="textarea" rows={q.type === 'written' ? 9 : 3} dir="auto" placeholder={t('Ta réponse…')} value={answers[cur] ?? ''} onChange={(e) => setAnswer(cur, e.target.value)} />}
+          {q.type === 'code' && <textarea className="textarea mono" rows={12} spellCheck={false} style={{ direction: 'ltr', textAlign: 'left' }} placeholder={t('# Ton code')} value={answers[cur] ?? ''} onChange={(e) => setAnswer(cur, e.target.value)} onKeyDown={(e) => { if (e.key === 'Tab') { e.preventDefault(); const el = e.target; const s = el.selectionStart; const v = el.value.slice(0, s) + '    ' + el.value.slice(el.selectionEnd); setAnswer(cur, v); requestAnimationFrame(() => { el.selectionStart = el.selectionEnd = s + 4; }); } }} />}
         </div>
         {mode === 'study' && (
           <div style={{ marginTop: 14 }}>
             {!isRevealed ? <button className="btn sm" onClick={() => setRevealed((r) => new Set(r).add(cur))}><Eye size={14} /> {t('show_answer')}</button> : (
               <div className="feedback" style={{ background: 'var(--surface-2)' }}>
-                {q.answer && <div><b>Réponse :</b> <Markdown text={q.answer} /></div>}
+                {q.answer && <div><b>{t('Réponse :')}</b> <Markdown text={q.answer} /></div>}
                 <Markdown text={q.explanation} />
                 {q.source_document_id && <Link className="source-chip" to={`/documents/${q.source_document_id}?page=${q.source_page}`}><FileText size={12} /> p.{q.source_page}</Link>}
               </div>
@@ -120,13 +120,13 @@ export default function QuizTake() {
         {cur < qs.length - 1 ? <button className="btn primary" onClick={() => setCur(cur + 1)}>{t('next')} <ChevronRight size={16} /></button> : <button className="btn primary" onClick={() => setConfirm(true)}><Send size={16} /> {t('submit')}</button>}
       </div>
 
-      <Modal open={confirm} onClose={() => setConfirm(false)} title="Rendre la copie ?" footer={<>
+      <Modal open={confirm} onClose={() => setConfirm(false)} title={t('Rendre la copie ?')} footer={<>
         <button className="btn" onClick={() => setConfirm(false)}>{t('cancel')}</button>
-        <button className="btn primary" disabled={submitting} onClick={submit}>{submitting ? <><Spinner /> Correction…</> : t('submit')}</button>
+        <button className="btn primary" disabled={submitting} onClick={submit}>{submitting ? <><Spinner /> {t('Correction…')}</> : t('submit')}</button>
       </>}>
-        <p>{nAnswered}/{qs.length} questions répondues{flags.size ? ` · ${flags.size} marquée(s) « à revoir »` : ''}.</p>
-        {nAnswered < qs.length && <p className="subtle">Les questions sans réponse compteront 0.</p>}
-        <p className="subtle">QCM, vrai/faux et problèmes numériques sont corrigés automatiquement ; les réponses rédigées sont évaluées par l’IA selon un barème.</p>
+        <p>{t('{a}/{n} questions répondues', { a: nAnswered, n: qs.length })}{flags.size ? ` · ${t('{n} marquée(s) « à revoir »', { n: flags.size })}` : ''}.</p>
+        {nAnswered < qs.length && <p className="subtle">{t('Les questions sans réponse compteront 0.')}</p>}
+        <p className="subtle">{t('QCM, vrai/faux et problèmes numériques sont corrigés automatiquement ; les réponses rédigées sont évaluées par l’IA selon un barème.')}</p>
       </Modal>
     </div>
   );

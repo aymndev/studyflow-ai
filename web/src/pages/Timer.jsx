@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from 'react';
 import { useSearchParams } from 'react-router-dom';
 import { Play, Pause, RotateCcw, Maximize2, Minimize2, Coffee, Brain, Flame } from 'lucide-react';
 import { api } from '../api.js';
+import { notify } from '../notify.js';
 import { useApp, useFetch } from '../store.jsx';
 import { Card, Seg, Ring, BarChart } from '../components/ui.jsx';
 
@@ -55,12 +56,12 @@ export default function TimerPage() {
       const minutes = PRESETS[preset][0];
       try { await api.post('/study/sessions', { minutes, module_id: moduleId ? Number(moduleId) : null, kind: 'pomodoro', started_at: startedAt.current?.toISOString() }); } catch (e) { toast(e.message, 'error'); }
       setCycles((c) => c + 1);
-      toast('Session terminée — fais une pause !', 'success');
-      if (Notification?.permission === 'granted') new Notification('StudyFlow', { body: `Pause de ${PRESETS[preset][1]} min`, icon: '/icon.svg' });
+      toast(t('Session terminée — fais une pause !'), 'success');
+      notify('StudyFlow', t('Pause de {n} min', { n: PRESETS[preset][1] }));
       setPhase('break');
       stats.reload(); dash.reload();
     } else {
-      toast('Pause terminée — on reprend ?', 'info');
+      toast(t('Pause terminée — on reprend ?'), 'info');
       setPhase('focus');
     }
     startedAt.current = null;
@@ -70,7 +71,7 @@ export default function TimerPage() {
     const done = (total - left) / 60;
     if (phase !== 'focus' || done < 1) return reset();
     await api.post('/study/sessions', { minutes: Math.round(done * 10) / 10, module_id: moduleId ? Number(moduleId) : null, kind: 'focus', started_at: startedAt.current?.toISOString() });
-    toast(`${Math.round(done)} min enregistrées`, 'success'); reset(); stats.reload(); dash.reload();
+    toast(t('{n} min enregistrées', { n: Math.round(done) }), 'success'); reset(); stats.reload(); dash.reload();
   };
 
   const clock = (
@@ -79,12 +80,12 @@ export default function TimerPage() {
       <div className="big-clock">{fmt(left)}</div>
       <div style={{ width: 'min(420px, 80vw)' }}><div className="progress" style={{ height: 6 }}><span style={{ width: `${((total - left) / total) * 100}%` }} /></div></div>
       <div className="row">
-        {running ? <button className="btn lg" onClick={pause}><Pause size={18} /> Pause</button> : <button className="btn primary lg" onClick={start}><Play size={18} /> {t('start')}</button>}
-        <button className="btn lg icon" onClick={reset} title="Reset"><RotateCcw size={18} /></button>
-        {(total - left) > 60 && !running && phase === 'focus' && <button className="btn lg" onClick={saveFree}>Enregistrer {Math.round((total - left) / 60)} min</button>}
-        <button className="btn lg icon" onClick={() => setFocusMode(!focusMode)} title="Focus mode">{focusMode ? <Minimize2 size={18} /> : <Maximize2 size={18} />}</button>
+        {running ? <button className="btn lg" onClick={pause}><Pause size={18} /> {t('Pause')}</button> : <button className="btn primary lg" onClick={start}><Play size={18} /> {t('start')}</button>}
+        <button className="btn lg icon" onClick={reset} title={t('Réinitialiser')} aria-label={t('Réinitialiser')}><RotateCcw size={18} /></button>
+        {(total - left) > 60 && !running && phase === 'focus' && <button className="btn lg" onClick={saveFree}>{t('Enregistrer {n} min', { n: Math.round((total - left) / 60) })}</button>}
+        <button className="btn lg icon" onClick={() => setFocusMode(!focusMode)} title={t('Mode plein écran')} aria-label={t('Mode plein écran')}>{focusMode ? <Minimize2 size={18} /> : <Maximize2 size={18} />}</button>
       </div>
-      <span className="subtle">Cycles : {cycles}</span>
+      <span className="subtle">{t('Cycles : {n}', { n: cycles })}</span>
     </div>
   );
   if (focusMode) return <div className="focus-mode">{clock}</div>;
@@ -97,12 +98,12 @@ export default function TimerPage() {
   const today = dash.data?.today;
   return (
     <div>
-      <div className="page-head"><div><h1>{t('timer')}</h1><p>Pomodoro, sessions de focus, objectifs quotidiens et séries.</p></div></div>
+      <div className="page-head"><div><h1>{t('timer')}</h1><p>{t('Pomodoro, sessions de focus, objectifs quotidiens et séries.')}</p></div></div>
       <div className="grid g2">
         <Card className="span-2" style={{ padding: '40px 24px' }}>
           <div className="row wrap" style={{ justifyContent: 'center', gap: 10, marginBottom: 24 }}>
             <Seg value={preset} onChange={(v) => { if (!running) setPreset(v); }} options={[{ value: 'short', label: '15 / 3' }, { value: 'pomodoro', label: '25 / 5' }, { value: 'long', label: '50 / 10' }]} />
-            <select className="select" style={{ width: 'auto' }} value={moduleId} onChange={(e) => setModuleId(e.target.value)}><option value="">Module (facultatif)</option>{mods.data?.modules.map((m) => <option key={m.id} value={m.id}>{m.name}</option>)}</select>
+            <select className="select" style={{ width: 'auto' }} value={moduleId} onChange={(e) => setModuleId(e.target.value)}><option value="">{t('Module (facultatif)')}</option>{mods.data?.modules.map((m) => <option key={m.id} value={m.id}>{m.name}</option>)}</select>
           </div>
           {clock}
         </Card>
@@ -111,12 +112,12 @@ export default function TimerPage() {
             <Ring value={today ? (today.minutes / Math.max(1, today.goal)) * 100 : 0} size={96} label={`${today?.minutes || 0}′`} />
             <div>
               <div><b>{dash.data?.streak || 0}</b> {t('streak')}</div>
-              <label className="label" style={{ marginTop: 10 }}>Objectif (min/jour)</label>
+              <label className="label" style={{ marginTop: 10 }}>{t('Objectif (min/jour)')}</label>
               <input className="input" type="number" min="5" max="720" style={{ width: 110 }} defaultValue={user.daily_goal_min} onBlur={(e) => updateUser({ daily_goal_min: Number(e.target.value) }).then(() => dash.reload())} />
             </div>
           </div>
         </Card>
-        <Card title={t('this_week')} icon={Brain}><BarChart data={days} valueLabel={(v) => `${v} min`} /></Card>
+        <Card title={t('this_week')} icon={Brain}><BarChart data={days} valueLabel={(v) => t('{n} min', { n: v })} /></Card>
       </div>
     </div>
   );

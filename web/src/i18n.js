@@ -1,4 +1,7 @@
-// Interface translations (FR / EN / AR). Missing keys fall back to English, then to the key.
+// Interface translations (FR / EN / AR): short labels by key here, longer texts by their French sentence in i18n-text.js.
+// Missing keys fall back to English, then to the key.
+import { TEXT } from './i18n-text.js';
+
 const en = {
   prio_critical: 'Critical', prio_high: 'High', prio_medium: 'Medium', prio_low: 'Low',
   dashboard: 'Dashboard', modules: 'Modules', documents: 'Documents', solver: 'Exercise solver', quizzes: 'Quizzes & exams', flashcards: 'Flashcards',
@@ -96,8 +99,8 @@ export const EXPLAIN_LANGS = [{ code: 'fr', label: 'Français' }, { code: 'en', 
 export function translator(locale) {
   const d = dictionaries[locale] || fr;
   return (key, vars) => {
-    let s = d[key] ?? en[key] ?? key;
-    if (vars) for (const [k, v] of Object.entries(vars)) s = s.replace(`{${k}}`, v);
+    let s = d[key] ?? (TEXT[key] ? (locale === 'en' ? TEXT[key][0] : locale === 'ar' ? TEXT[key][1] : key) : en[key]) ?? key;
+    if (vars) for (const [k, v] of Object.entries(vars)) s = s.replaceAll(`{${k}}`, () => v);
     return s;
   };
 }

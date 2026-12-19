@@ -8,6 +8,7 @@ import { api } from '../api.js';
 import { useApp, useFetch } from '../store.jsx';
 import { LOCALES } from '../i18n.js';
 import UploadDialog from './UploadDialog.jsx';
+import { ITEM_LABEL } from './ui.jsx';
 
 function GlobalSearch() {
   const { t } = useApp();
@@ -40,13 +41,13 @@ function GlobalSearch() {
               <FileText size={16} className="subtle" />
               <div className="grow" style={{ minWidth: 0 }}>
                 <div className="truncate" style={{ fontWeight: 600, fontSize: '.88rem' }}>{r.title} · p.{r.page_no}</div>
-                <div className="subtle snippet" dangerouslySetInnerHTML={{ __html: r.snippet.replace(/</g, '&lt;').replace(/«/g, '<mark>').replace(/»/g, '</mark>') }} />
+                <div className="subtle snippet" dir="auto" dangerouslySetInnerHTML={{ __html: r.snippet.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/\uE000/g, '<mark>').replace(/\uE001/g, '</mark>') }} />
               </div>
             </button>
           ))}
           {res.notes.map((n) => (
             <button key={'n' + n.id} className="list-item" onClick={() => go(`/workspace?note=${n.id}`)}>
-              <NotebookPen size={16} className="subtle" /><span className="grow truncate">{n.title || n.content.slice(0, 80)}</span><span className="badge">{n.kind}</span>
+              <NotebookPen size={16} className="subtle" /><span className="grow truncate">{n.title || n.content.slice(0, 80)}</span><span className="badge">{t(ITEM_LABEL[n.kind] || n.kind)}</span>
             </button>
           ))}
         </div>
@@ -85,7 +86,7 @@ export default function Layout() {
 
   return (
     <div className="app">
-      <aside className="sidebar" aria-label="Main navigation">
+      <aside className="sidebar" aria-label={t('Navigation principale')}>
         <div className="brand"><img src="/icon.svg" alt="" /> StudyFlow <span className="grad-text">AI</span></div>
         <button className="btn primary" style={{ margin: '0 4px 8px', flexShrink: 0 }} onClick={() => setUpload(true)}><Plus size={16} /> {t('upload_documents')}</button>
         {nav.map((n, i) => n.section ? <div key={i} className="nav-section">{n.section}</div> : (
@@ -113,18 +114,18 @@ export default function Layout() {
           <img src="/icon.svg" alt="" width="28" className="only-mobile" />
           <GlobalSearch />
           <div className="row" style={{ gap: 4, marginInlineStart: 'auto' }}>
-            {!online && <span className="badge warn"><WifiOff size={13} /> Offline</span>}
+            {!online && <span className="badge warn"><WifiOff size={13} /> {t('Hors ligne')}</span>}
             <select className="select hide-mobile" style={{ width: 'auto', height: 36 }} value={locale} onChange={(e) => setLocale(e.target.value)} aria-label={t('interface_language')}>
               {LOCALES.map((l) => <option key={l.code} value={l.code}>{l.label}</option>)}
             </select>
             <button className="btn ghost icon" onClick={() => setTheme(dark ? 'light' : 'dark')} title={t('theme')} aria-label={t('theme')}>{dark ? <Sun size={18} /> : <Moon size={18} />}</button>
           </div>
         </header>
-        {!online && <div className="notice warn" style={{ margin: '12px 24px 0' }}><WifiOff size={18} /><span>Mode hors ligne : les cours et pages déjà ouverts restent disponibles. Les fonctions IA reviendront avec la connexion.</span></div>}
+        {!online && <div className="notice warn" style={{ margin: '12px 24px 0' }}><WifiOff size={18} /><span>{t('Mode hors ligne : les cours et pages déjà ouverts restent disponibles. Les fonctions IA reviendront avec la connexion.')}</span></div>}
         <main className="content fade-in" key={loc.pathname}><Outlet /></main>
       </div>
 
-      <nav className="bottom-nav" aria-label="Mobile navigation">
+      <nav className="bottom-nav" aria-label={t('Navigation principale')}>
         <NavLink to="/" end className={({ isActive }) => (isActive ? 'active' : '')}><LayoutDashboard size={21} />{t('home')}</NavLink>
         <NavLink to="/modules" className={({ isActive }) => (isActive ? 'active' : '')}><BookOpen size={21} />{t('modules')}</NavLink>
         <button onClick={() => setUpload(true)} aria-label={t('upload')}><span className="fab" style={{ display: 'grid', placeItems: 'center' }}><Plus size={24} /></span></button>
@@ -135,7 +136,7 @@ export default function Layout() {
       {moreOpen && (
         <div className="modal-backdrop" onMouseDown={(e) => e.target === e.currentTarget && setMoreOpen(false)}>
           <div className="modal">
-            <div className="modal-head"><h2>{t('more')}</h2><button className="btn ghost icon sm" onClick={() => setMoreOpen(false)}><X size={18} /></button></div>
+            <div className="modal-head"><h2>{t('more')}</h2><button className="btn ghost icon sm" onClick={() => setMoreOpen(false)} aria-label={t('close')}><X size={18} /></button></div>
             <div className="grid g3" style={{ gridTemplateColumns: 'repeat(3, 1fr)', gap: 10 }}>
               {nav.filter((n) => n.to && !['/', '/modules', '/flashcards'].includes(n.to)).map((n) => (
                 <NavLink key={n.to} to={n.to} className="card pad-sm" style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 6, fontSize: '.78rem', fontWeight: 600, textAlign: 'center' }}>

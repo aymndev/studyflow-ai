@@ -14,6 +14,8 @@
     "start": "NODE_ENV=production node server/index.js",
     "build": "npm --prefix web run build",
     "setup": "npm install && npm --prefix web install && npm run build",
+    "website": "node website/build.mjs",
+    "website:preview": "node website/preview.mjs",
     "import-courses": "node scripts/import-courses.js",
     "test": "node --test tests/"
   },

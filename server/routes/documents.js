@@ -86,7 +86,7 @@ r.get('/', (req, res) => {
 r.get('/search', ah(async (req, res) => {
   const q = String(req.query.q || '').trim();
   if (q.length < 2) return res.json({ results: [] });
-  const hits = searchPages(q, { userId: req.user.id, moduleId: req.query.module_id ? Number(req.query.module_id) : undefined }, 30);
+  const hits = searchPages(q, { typing: true, userId: req.user.id, moduleId: req.query.module_id ? Number(req.query.module_id) : undefined }, 30);
   const notes = db.prepare(`SELECT id, kind, title, content, module_id, document_id, page_no FROM notes WHERE user_id = ? AND (title LIKE ? OR content LIKE ?) ORDER BY updated_at DESC LIMIT 15`)
     .all(req.user.id, `%${q}%`, `%${q}%`);
   res.json({ results: hits.map(({ text, ...h }) => h), notes });

@@ -1,0 +1,467 @@
+{
+ "fr": {
+  "tour": {
+   "duration": 40.6,
+   "steps": [
+    {
+     "t": 2.42,
+     "text": "Tous tes cours au même endroit"
+    },
+    {
+     "t": 4.82,
+     "text": "Importe tes PDF"
+    },
+    {
+     "t": 9.42,
+     "text": "Chapitres et leçons sont trouvés pour toi"
+    },
+    {
+     "t": 11.92,
+     "text": "Lis la page originale"
+    },
+    {
+     "t": 16.29,
+     "text": "Retrouve n’importe quel mot, avec sa page"
+    },
+    {
+     "t": 22.95,
+     "text": "Révise avec des cartes créées depuis tes cours"
+    },
+    {
+     "t": 28.39,
+     "text": "Examen proche ? Un plan en 3 jours"
+    },
+    {
+     "t": 32.89,
+     "text": "Reste concentré"
+    },
+    {
+     "t": 36.32,
+     "text": "Et vois tes progrès"
+    }
+   ]
+  },
+  "import": {
+   "duration": 20.2,
+   "steps": [
+    {
+     "t": 1.72,
+     "text": "Clique sur « Importer des documents »"
+    },
+    {
+     "t": 3.75,
+     "text": "Choisis le module"
+    },
+    {
+     "t": 5.75,
+     "text": "Ajoute ton PDF, une photo ou un scan"
+    },
+    {
+     "t": 7.79,
+     "text": "Lance l’import"
+    },
+    {
+     "t": 9.79,
+     "text": "Les chapitres sont trouvés tout seuls"
+    },
+    {
+     "t": 13.19,
+     "text": "Et les définitions aussi, avec leur page"
+    }
+   ]
+  },
+  "read": {
+   "duration": 24.8,
+   "steps": [
+    {
+     "t": 1.72,
+     "text": "La page originale, et le plan du cours à côté"
+    },
+    {
+     "t": 3.92,
+     "text": "Clique sur une définition : sa page s’ouvre"
+    },
+    {
+     "t": 8.49,
+     "text": "Ajoute une note à cette page"
+    },
+    {
+     "t": 14.42,
+     "text": "Cherche un mot dans tous tes cours"
+    },
+    {
+     "t": 19.52,
+     "text": "Le résultat ouvre la bonne page"
+    }
+   ]
+  },
+  "cards": {
+   "duration": 23.6,
+   "steps": [
+    {
+     "t": 1.72,
+     "text": "Les définitions de tes cours deviennent des cartes"
+    },
+    {
+     "t": 3.92,
+     "text": "Lance la révision"
+    },
+    {
+     "t": 6.02,
+     "text": "Réponds dans ta tête, puis retourne la carte"
+    },
+    {
+     "t": 9.82,
+     "text": "Chaque réponse garde sa page d’origine"
+    },
+    {
+     "t": 13.15,
+     "text": "Dis si tu la savais : le rythme s’adapte"
+    },
+    {
+     "t": 18.12,
+     "text": "Suis tes progrès"
+    }
+   ]
+  },
+  "plan": {
+   "duration": 26,
+   "steps": [
+    {
+     "t": 1.72,
+     "text": "Ouvre le mode Rattrapage et crée un plan"
+    },
+    {
+     "t": 3.82,
+     "text": "Choisis la date, le module et tes heures"
+    },
+    {
+     "t": 8.75,
+     "text": "Coche les chapitres difficiles"
+    },
+    {
+     "t": 10.35,
+     "text": "Génère le plan"
+    },
+    {
+     "t": 13.32,
+     "text": "Chaque jour a ses tâches, les plus utiles d’abord"
+    },
+    {
+     "t": 17.92,
+     "text": "Ta préparation se met à jour"
+    }
+   ]
+  }
+ },
+ "en": {
+  "tour": {
+   "duration": 40.2,
+   "steps": [
+    {
+     "t": 2.42,
+     "text": "All your courses in one place"
+    },
+    {
+     "t": 4.82,
+     "text": "Upload your PDFs"
+    },
+    {
+     "t": 9.42,
+     "text": "Chapters and lessons are found for you"
+    },
+    {
+     "t": 11.92,
+     "text": "Read the original page"
+    },
+    {
+     "t": 16.29,
+     "text": "Find any word, with its page"
+    },
+    {
+     "t": 22.59,
+     "text": "Revise with cards made from your courses"
+    },
+    {
+     "t": 28.02,
+     "text": "Exam soon? Get a 3-day plan"
+    },
+    {
+     "t": 32.52,
+     "text": "Stay focused"
+    },
+    {
+     "t": 35.95,
+     "text": "And see your progress"
+    }
+   ]
+  },
+  "import": {
+   "duration": 20.2,
+   "steps": [
+    {
+     "t": 1.72,
+     "text": "Click “Upload documents”"
+    },
+    {
+     "t": 3.75,
+     "text": "Choose the module"
+    },
+    {
+     "t": 5.75,
+     "text": "Add your PDF, a photo or a scan"
+    },
+    {
+     "t": 7.79,
+     "text": "Start the upload"
+    },
+    {
+     "t": 9.79,
+     "text": "Chapters are found automatically"
+    },
+    {
+     "t": 13.19,
+     "text": "So are the definitions, with their page"
+    }
+   ]
+  },
+  "read": {
+   "duration": 24.3,
+   "steps": [
+    {
+     "t": 1.72,
+     "text": "The original page, with the course outline beside it"
+    },
+    {
+     "t": 3.92,
+     "text": "Click a definition and its page opens"
+    },
+    {
+     "t": 8.49,
+     "text": "Add a note to this page"
+    },
+    {
+     "t": 14.35,
+     "text": "Search a word across all your courses"
+    },
+    {
+     "t": 19.02,
+     "text": "The result opens the right page"
+    }
+   ]
+  },
+  "cards": {
+   "duration": 23.6,
+   "steps": [
+    {
+     "t": 1.72,
+     "text": "Definitions from your courses become cards"
+    },
+    {
+     "t": 3.92,
+     "text": "Start reviewing"
+    },
+    {
+     "t": 6.02,
+     "text": "Answer in your head, then flip the card"
+    },
+    {
+     "t": 9.82,
+     "text": "Every answer keeps its original page"
+    },
+    {
+     "t": 13.15,
+     "text": "Say if you knew it: the timing adapts"
+    },
+    {
+     "t": 18.12,
+     "text": "Follow your progress"
+    }
+   ]
+  },
+  "plan": {
+   "duration": 26,
+   "steps": [
+    {
+     "t": 1.72,
+     "text": "Open Rattrapage mode and create a plan"
+    },
+    {
+     "t": 3.82,
+     "text": "Choose the date, the module and your hours"
+    },
+    {
+     "t": 8.75,
+     "text": "Tick the hard chapters"
+    },
+    {
+     "t": 10.35,
+     "text": "Generate the plan"
+    },
+    {
+     "t": 13.35,
+     "text": "Each day has its tasks, the most useful first"
+    },
+    {
+     "t": 17.92,
+     "text": "Your readiness updates"
+    }
+   ]
+  }
+ },
+ "ar": {
+  "tour": {
+   "duration": 40.5,
+   "steps": [
+    {
+     "t": 2.42,
+     "text": "كل دروسك في مكان واحد"
+    },
+    {
+     "t": 4.82,
+     "text": "ارفع ملفات PDF"
+    },
+    {
+     "t": 9.35,
+     "text": "تُستخرج الفصول والدروس من أجلك"
+    },
+    {
+     "t": 11.85,
+     "text": "اقرأ الصفحة الأصلية"
+    },
+    {
+     "t": 16.22,
+     "text": "اعثر على أي كلمة مع صفحتها"
+    },
+    {
+     "t": 22.85,
+     "text": "راجع ببطاقات منشأة من دروسك"
+    },
+    {
+     "t": 28.42,
+     "text": "امتحانك قريب؟ خطة في 3 أيام"
+    },
+    {
+     "t": 32.75,
+     "text": "حافظ على تركيزك"
+    },
+    {
+     "t": 36.19,
+     "text": "وشاهد تقدمك"
+    }
+   ]
+  },
+  "import": {
+   "duration": 20.2,
+   "steps": [
+    {
+     "t": 1.72,
+     "text": "اضغط على «رفع مستندات»"
+    },
+    {
+     "t": 3.69,
+     "text": "اختر المادة"
+    },
+    {
+     "t": 5.69,
+     "text": "أضف ملف PDF أو صورة أو صفحة ممسوحة"
+    },
+    {
+     "t": 7.72,
+     "text": "ابدأ الرفع"
+    },
+    {
+     "t": 9.72,
+     "text": "تُكتشف الفصول تلقائيًا"
+    },
+    {
+     "t": 13.12,
+     "text": "والتعاريف أيضًا، مع رقم الصفحة"
+    }
+   ]
+  },
+  "read": {
+   "duration": 24.8,
+   "steps": [
+    {
+     "t": 1.72,
+     "text": "الصفحة الأصلية وبجانبها خطة الدرس"
+    },
+    {
+     "t": 3.92,
+     "text": "اضغط على تعريف فتُفتح صفحته"
+    },
+    {
+     "t": 8.59,
+     "text": "أضف ملاحظة إلى هذه الصفحة"
+    },
+    {
+     "t": 14.39,
+     "text": "ابحث عن كلمة في كل دروسك"
+    },
+    {
+     "t": 19.49,
+     "text": "النتيجة تفتح الصفحة الصحيحة"
+    }
+   ]
+  },
+  "cards": {
+   "duration": 23.9,
+   "steps": [
+    {
+     "t": 1.72,
+     "text": "تعاريف دروسك تتحول إلى بطاقات"
+    },
+    {
+     "t": 3.92,
+     "text": "ابدأ المراجعة"
+    },
+    {
+     "t": 6.12,
+     "text": "أجب في ذهنك ثم اقلب البطاقة"
+    },
+    {
+     "t": 9.89,
+     "text": "كل جواب يحتفظ بصفحته الأصلية"
+    },
+    {
+     "t": 13.22,
+     "text": "قل هل كنت تعرفها، فيتكيف الإيقاع"
+    },
+    {
+     "t": 18.39,
+     "text": "تابع تقدمك"
+    }
+   ]
+  },
+  "plan": {
+   "duration": 26,
+   "steps": [
+    {
+     "t": 1.72,
+     "text": "افتح وضع الاستدراك وأنشئ خطة"
+    },
+    {
+     "t": 3.89,
+     "text": "اختر التاريخ والمادة وساعاتك"
+    },
+    {
+     "t": 8.82,
+     "text": "حدد الفصول الصعبة"
+    },
+    {
+     "t": 10.42,
+     "text": "أنشئ الخطة"
+    },
+    {
+     "t": 13.42,
+     "text": "لكل يوم مهامه، والأهم أولًا"
+    },
+    {
+     "t": 17.92,
+     "text": "يتحدث مستوى استعدادك"
+    }
+   ]
+  }
+ }
+}

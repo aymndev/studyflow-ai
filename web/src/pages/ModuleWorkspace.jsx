@@ -6,18 +6,17 @@ import {
 } from 'lucide-react';
 import { api } from '../api.js';
 import { useApp, useFetch } from '../store.jsx';
-import { Card, Tabs, Progress, Ring, Empty, Loading, ErrorState, Modal, AiOffNotice, KIND_LABEL, fmtDate } from '../components/ui.jsx';
+import { serverMessage } from '../i18n-text.js';
+import { Card, Tabs, Progress, Ring, Empty, Loading, ErrorState, Modal, AiOffNotice, KIND_LABEL, ITEM_LABEL, STATUS_LABEL as STATUS, fmtDate } from '../components/ui.jsx';
 import { Markdown } from '../components/Markdown.jsx';
 import ChatPanel from '../components/ChatPanel.jsx';
 import UploadDialog from '../components/UploadDialog.jsx';
 import { ModuleForm } from './Modules.jsx';
 
-const STATUS = { queued: 'En file', extracting: 'Extraction', ocr: 'OCR', indexing: 'Indexation', structuring: 'Analyse IA', ready: 'Prêt', error: 'Erreur' };
-
 function Outline({ data }) {
   const { t } = useApp();
   const nav = useNavigate();
-  if (!data.chapters.length) return <Empty icon={BookOpen} title="Pas encore de chapitres">Importe un PDF de cours : chapitres et leçons sont détectés automatiquement.</Empty>;
+  if (!data.chapters.length) return <Empty icon={BookOpen} title={t('Pas encore de chapitres')}>{t('Importe un PDF de cours : chapitres et leçons sont détectés automatiquement.')}</Empty>;
   const byDoc = data.documents.reduce((a, d) => ({ ...a, [d.id]: d }), {});
   return (
     <div className="col" style={{ gap: 12 }}>
@@ -28,7 +27,7 @@ function Outline({ data }) {
             <div className="row between wrap" style={{ marginBottom: 8 }}>
               <div style={{ minWidth: 0 }}>
                 <h3 className="truncate">{c.title}</h3>
-                <div className="subtle">{byDoc[c.document_id]?.title}{c.page_start ? ` · p. ${c.page_start}–${c.page_end}` : ''} · {done}/{c.lessons.length} {t('lesson').toLowerCase()}s</div>
+                <div className="subtle">{byDoc[c.document_id]?.title}{c.page_start ? ` · p. ${c.page_start}–${c.page_end}` : ''} · {t('{d}/{n} leçons', { d: done, n: c.lessons.length })}</div>
               </div>
               <div className="row" style={{ gap: 6 }}>
                 {c.document_id && <Link className="btn sm" to={`/documents/${c.document_id}?page=${c.page_start || 1}`}><FileText size={14} /> PDF</Link>}
@@ -54,36 +53,36 @@ function Outline({ data }) {
 }
 
 function Documents({ data, reload, moduleId }) {
-  const { toast, aiEnabled } = useApp();
+  const { t, toast, locale, aiEnabled } = useApp();
   const nav = useNavigate();
   const [upload, setUpload] = useState(false);
   const processing = data.documents.some((d) => !['ready', 'error'].includes(d.status));
   useEffect(() => { if (!processing) return; const id = setInterval(reload, 2500); return () => clearInterval(id); }, [processing, reload]);
   const importExam = async (d) => {
-    try { const r = await api.post('/quizzes/official', { document_id: d.id }); toast(`${r.questions} questions importées comme examen officiel`, 'success'); nav(`/quizzes?module=${moduleId}`); }
+    try { const r = await api.post('/quizzes/official', { document_id: d.id }); toast(t('{n} questions importées comme examen officiel', { n: r.questions }), 'success'); nav(`/quizzes?module=${moduleId}`); }
     catch (e) { toast(e.message, 'error'); }
   };
   return (
     <div>
       <div className="row between" style={{ marginBottom: 12 }}>
-        <span className="muted">{data.documents.length} document(s)</span>
-        <button className="btn primary" onClick={() => setUpload(true)}><Upload size={16} /> Importer</button>
+        <span className="muted">{t('{n} document(s)', { n: data.documents.length })}</span>
+        <button className="btn primary" onClick={() => setUpload(true)}><Upload size={16} /> {t('Importer')}</button>
       </div>
-      {data.documents.length === 0 ? <Card><Empty icon={FileText} title="Aucun document" action={<button className="btn primary" onClick={() => setUpload(true)}><Upload size={16} /> Importer des PDF</button>}>Cours, notes, séries d’exercices, examens passés, scans…</Empty></Card> : (
+      {data.documents.length === 0 ? <Card><Empty icon={FileText} title={t('Aucun document')} action={<button className="btn primary" onClick={() => setUpload(true)}><Upload size={16} /> {t('Importer des PDF')}</button>}>{t('Cours, notes, séries d’exercices, examens passés, scans…')}</Empty></Card> : (
         <div className="card flush"><div className="table-wrap"><table className="table">
-          <thead><tr><th>Document</th><th className="hide-mobile">Type</th><th className="hide-mobile">Pages</th><th>Statut</th><th /></tr></thead>
+          <thead><tr><th>{t('Document')}</th><th className="hide-mobile">{t('Type')}</th><th className="hide-mobile">{t('Pages')}</th><th>{t('Statut')}</th><th /></tr></thead>
           <tbody>{data.documents.map((d) => (
             <tr key={d.id}>
               <td><Link to={`/documents/${d.id}`} style={{ fontWeight: 600 }}>{d.title}</Link>
-                <div className="subtle">{d.structured_by === 'ai' ? 'Structuré par IA (pages vérifiées)' : d.structured_by === 'rules' ? 'Structure automatique (sans IA)' : ''}{d.pending_ocr_pages ? ` · ${d.pending_ocr_pages} page(s) scannée(s) sans texte${aiEnabled ? '' : ' — OCR IA requis'}` : ''}{d.ocr_pages ? ` · ${d.ocr_pages} page(s) OCR` : ''}</div>
-                {d.error && <div className="subtle" style={{ color: 'var(--bad)' }}>{d.error}</div>}</td>
-              <td className="hide-mobile"><span className="badge">{KIND_LABEL[d.kind]}</span></td>
+                <div className="subtle">{[d.structured_by === 'ai' ? t('Structuré par IA (pages vérifiées)') : d.structured_by === 'rules' ? t('Structure automatique (sans IA)') : '', d.pending_ocr_pages ? `${t('{n} page(s) scannée(s) sans texte', { n: d.pending_ocr_pages })}${aiEnabled ? '' : ` (${t('OCR IA requis')})`}` : '', d.ocr_pages ? t('{n} page(s) OCR', { n: d.ocr_pages }) : ''].filter(Boolean).join(' · ')}</div>
+                {d.error && <div className="subtle" style={{ color: 'var(--bad)' }}>{serverMessage(d.error, locale)}</div>}</td>
+              <td className="hide-mobile"><span className="badge">{t(KIND_LABEL[d.kind])}</span></td>
               <td className="hide-mobile">{d.pages}</td>
-              <td>{d.status === 'ready' ? <span className="badge good">{STATUS.ready}</span> : d.status === 'error' ? <span className="badge bad">{STATUS.error}</span> : <div style={{ minWidth: 110 }}><span className="subtle">{STATUS[d.status]} {d.progress}%</span><Progress value={d.progress} height={5} /></div>}</td>
+              <td>{d.status === 'ready' ? <span className="badge good">{t(STATUS.ready)}</span> : d.status === 'error' ? <span className="badge bad">{t(STATUS.error)}</span> : <div style={{ minWidth: 110 }}><span className="subtle">{t(STATUS[d.status])} {d.progress}%</span><Progress value={d.progress} height={5} /></div>}</td>
               <td><div className="row" style={{ gap: 2, justifyContent: 'flex-end' }}>
-                {d.kind === 'exam' && d.status === 'ready' && <button className="btn sm" onClick={() => importExam(d)} title="Créer un examen blanc officiel"><GraduationCap size={14} /></button>}
-                <button className="btn ghost icon sm" title="Retraiter" onClick={async () => { await api.post(`/documents/${d.id}/reprocess`, {}); reload(); }}><RefreshCw size={14} /></button>
-                <button className="btn ghost icon sm danger" title="Supprimer" onClick={async () => { if (confirm(`Supprimer « ${d.title} » ? Ses chapitres et cartes associées seront retirés.`)) { await api.del(`/documents/${d.id}`); reload(); } }}><Trash2 size={14} /></button>
+                {d.kind === 'exam' && d.status === 'ready' && <button className="btn sm" onClick={() => importExam(d)} title={t('Créer un examen blanc officiel')}><GraduationCap size={14} /></button>}
+                <button className="btn ghost icon sm" title={t('Retraiter')} onClick={async () => { await api.post(`/documents/${d.id}/reprocess`, {}); reload(); }}><RefreshCw size={14} /></button>
+                <button className="btn ghost icon sm danger" title={t('Supprimer')} onClick={async () => { if (confirm(t('Supprimer « {x} » ? Ses chapitres et cartes associées seront retirés.', { x: d.title }))) { await api.del(`/documents/${d.id}`); reload(); } }}><Trash2 size={14} /></button>
               </div></td>
             </tr>
           ))}</tbody>
@@ -101,12 +100,12 @@ function Knowledge({ moduleId, counts }) {
   const [kind, setKind] = useState('definition');
   const { data, loading } = useFetch(`/modules/${moduleId}/knowledge?kind=${kind}`);
   const tabs = ['definition', 'formula', 'concept', 'example', 'exercise'].map((k) => ({ value: k, label: t(k === 'definition' ? 'definitions' : k + 's'), count: counts[k] || 0 }));
-  const fav = async (it) => { await api.post('/study/notes', { kind: 'favorite_exercise', module_id: moduleId, document_id: it.document_id, page_no: it.page_no, title: it.title, content: it.content }); toast('Ajouté aux favoris', 'success'); };
+  const fav = async (it) => { await api.post('/study/notes', { kind: 'favorite_exercise', module_id: moduleId, document_id: it.document_id, page_no: it.page_no, title: it.title, content: it.content }); toast(t('Ajouté aux favoris'), 'success'); };
   return (
     <div>
       <Tabs tabs={tabs} value={kind} onChange={setKind} />
       <div style={{ marginTop: 16 }}>
-        {loading ? <Loading /> : data.items.length === 0 ? <Empty title={t('no_data')}>Les éléments sont extraits automatiquement de tes documents (plus complets avec l’analyse IA).</Empty> : (
+        {loading ? <Loading /> : data.items.length === 0 ? <Empty title={t('no_data')}>{t('Les éléments sont extraits automatiquement de tes documents (plus complets avec l’analyse IA).')}</Empty> : (
           <div className="grid g2">
             {data.items.map((it) => {
               const Icon = KICON[it.kind];
@@ -120,7 +119,7 @@ function Knowledge({ moduleId, counts }) {
                     : <Markdown text={it.content.length > 700 ? it.content.slice(0, 700) + '…' : it.content} />}
                   <div className="row wrap" style={{ gap: 6, marginTop: 10 }}>
                     <Link className="btn sm" to={`/documents/${it.document_id}?page=${it.page_no}`}><FileText size={14} /> p.{it.page_no}</Link>
-                    {it.kind === 'exercise' && <><button className="btn sm primary" onClick={() => nav(`/solver?item=${it.id}`)}><Calculator size={14} /> Résoudre</button><button className="btn ghost icon sm" title="Favori" onClick={() => fav(it)}><Star size={14} /></button></>}
+                    {it.kind === 'exercise' && <><button className="btn sm primary" onClick={() => nav(`/solver?item=${it.id}`)}><Calculator size={14} /> {t('Résoudre')}</button><button className="btn ghost icon sm" title={t('Favori')} onClick={() => fav(it)}><Star size={14} /></button></>}
                   </div>
                 </div>
               );
@@ -145,7 +144,7 @@ function ModuleQuizzes({ moduleId }) {
         <div className="list card pad-sm">{data.quizzes.map((q) => (
           <Link key={q.id} to={`/quizzes/${q.id}/take`} className="list-item">
             {q.kind === 'exam' ? <GraduationCap size={18} /> : <ListChecks size={18} />}
-            <div className="grow"><b>{q.title}</b><div className="subtle">{q.question_count} questions{q.duration_min ? ` · ${q.duration_min} min` : ''}</div></div>
+            <div className="grow"><b>{q.title}</b><div className="subtle">{t('{n} questions', { n: q.question_count })}{q.duration_min ? ` · ${t('{n} min', { n: q.duration_min })}` : ''}</div></div>
             <span className={`badge ${q.origin === 'official' ? 'good' : 'brand'}`}>{q.origin === 'official' ? t('official') : t('ai_generated')}</span>
             {q.best != null && <span className="badge">{Math.round(q.best)}%</span>}
           </Link>
@@ -156,23 +155,23 @@ function ModuleQuizzes({ moduleId }) {
 }
 
 function ModuleCards({ data, moduleId }) {
-  const { toast, aiEnabled } = useApp();
+  const { t, toast, aiEnabled } = useApp();
   const [busy, setBusy] = useState(null);
   const gen = async (c) => {
     setBusy(c.id);
-    try { const r = await api.post('/flashcards/generate', { chapter_id: c.id, count: 15 }); toast(`${r.created} nouvelles cartes`, 'success'); }
+    try { const r = await api.post('/flashcards/generate', { chapter_id: c.id, count: 15 }); toast(t('{n} nouvelles cartes', { n: r.created }), 'success'); }
     catch (e) { toast(e.message, 'error'); } finally { setBusy(null); }
   };
   return (
     <div className="grid g2">
-      <Card title="Réviser" icon={Layers}>
-        <p className="muted">{data.stats.flashcards} cartes · {data.stats.flashcards_due} à réviser maintenant. Créées automatiquement à partir des définitions et formules vérifiées de tes cours.</p>
-        <Link className="btn primary" to={`/flashcards?module=${moduleId}`}><Layers size={16} /> Lancer la révision</Link>
+      <Card title={t('Réviser')} icon={Layers}>
+        <p className="muted">{t('{n} cartes · {d} à réviser maintenant. Créées automatiquement à partir des définitions et formules vérifiées de tes cours.', { n: data.stats.flashcards, d: data.stats.flashcards_due })}</p>
+        <Link className="btn primary" to={`/flashcards?module=${moduleId}`}><Layers size={16} /> {t('Lancer la révision')}</Link>
       </Card>
-      <Card title="Générer depuis un chapitre (IA)" icon={Sparkles}>
-        {!aiEnabled && <p className="subtle">Nécessite l’IA.</p>}
+      <Card title={t('Générer depuis un chapitre (IA)')} icon={Sparkles}>
+        {!aiEnabled && <p className="subtle">{t('Nécessite l’IA.')}</p>}
         <div className="list">{data.chapters.filter((c) => c.document_id).map((c) => (
-          <div key={c.id} className="list-item"><span className="grow truncate">{c.title}</span><button className="btn sm" disabled={!aiEnabled || busy === c.id} onClick={() => gen(c)}>{busy === c.id ? <span className="spinner" /> : <Plus size={14} />} Cartes</button></div>
+          <div key={c.id} className="list-item"><span className="grow truncate">{c.title}</span><button className="btn sm" disabled={!aiEnabled || busy === c.id} onClick={() => gen(c)}>{busy === c.id ? <span className="spinner" /> : <Plus size={14} />} {t('Cartes')}</button></div>
         ))}</div>
       </Card>
     </div>
@@ -180,22 +179,22 @@ function ModuleCards({ data, moduleId }) {
 }
 
 function Notes({ moduleId }) {
-  const { toast } = useApp();
+  const { t, toast } = useApp();
   const { data, reload } = useFetch(`/study/notes?module_id=${moduleId}`);
   const [draft, setDraft] = useState({ title: '', content: '' });
-  const add = async () => { if (!draft.content.trim() && !draft.title.trim()) return; await api.post('/study/notes', { ...draft, module_id: moduleId, kind: 'note' }); setDraft({ title: '', content: '' }); reload(); toast('Note enregistrée', 'success'); };
+  const add = async () => { if (!draft.content.trim() && !draft.title.trim()) return; await api.post('/study/notes', { ...draft, module_id: moduleId, kind: 'note' }); setDraft({ title: '', content: '' }); reload(); toast(t('Note enregistrée'), 'success'); };
   return (
     <div className="grid g2">
-      <Card title="Nouvelle note" icon={Pencil}>
-        <input className="input" placeholder="Titre" value={draft.title} onChange={(e) => setDraft({ ...draft, title: e.target.value })} style={{ marginBottom: 8 }} />
-        <textarea className="textarea" rows={7} placeholder="Markdown et LaTeX ($x^2$) acceptés" value={draft.content} onChange={(e) => setDraft({ ...draft, content: e.target.value })} />
-        <button className="btn primary" style={{ marginTop: 8 }} onClick={add}>Enregistrer</button>
+      <Card title={t('Nouvelle note')} icon={Pencil}>
+        <input className="input" placeholder={t('Titre')} value={draft.title} onChange={(e) => setDraft({ ...draft, title: e.target.value })} style={{ marginBottom: 8 }} />
+        <textarea className="textarea" rows={7} placeholder={t('Markdown et LaTeX ($x^2$) acceptés')} value={draft.content} onChange={(e) => setDraft({ ...draft, content: e.target.value })} />
+        <button className="btn primary" style={{ marginTop: 8 }} onClick={add}>{t('Enregistrer')}</button>
       </Card>
       <div className="col">
-        {data?.notes?.length === 0 && <Card><Empty icon={NotebookPen} title="Aucune note" /></Card>}
+        {data?.notes?.length === 0 && <Card><Empty icon={NotebookPen} title={t('Aucune note')} /></Card>}
         {data?.notes?.map((n) => (
           <Card key={n.id} className="pad-sm">
-            <div className="row between"><b>{n.title || n.kind}</b><div className="row" style={{ gap: 4 }}><span className="badge">{n.kind}</span>{n.document_id && <Link className="btn ghost sm" to={`/documents/${n.document_id}?page=${n.page_no || 1}`}>p.{n.page_no}</Link>}<button className="btn ghost icon sm" onClick={async () => { await api.del(`/study/notes/${n.id}`); reload(); }}><Trash2 size={14} /></button></div></div>
+            <div className="row between"><b>{n.title || t(ITEM_LABEL[n.kind] || n.kind)}</b><div className="row" style={{ gap: 4 }}><span className="badge">{t(ITEM_LABEL[n.kind] || n.kind)}</span>{n.document_id && <Link className="btn ghost sm" to={`/documents/${n.document_id}?page=${n.page_no || 1}`}>p.{n.page_no}</Link>}<button className="btn ghost icon sm" onClick={async () => { await api.del(`/study/notes/${n.id}`); reload(); }}><Trash2 size={14} /></button></div></div>
             {n.content && <Markdown text={n.content.length > 600 ? n.content.slice(0, 600) + '…' : n.content} />}
           </Card>
         ))}
@@ -212,17 +211,17 @@ function embedUrl(url) {
   return null;
 }
 function Resources({ moduleId, resources, reload }) {
-  const { toast } = useApp();
+  const { t, toast } = useApp();
   const [f, setF] = useState({ title: '', url: '' });
   const add = async (e) => { e.preventDefault(); try { await api.post(`/modules/${moduleId}/resources`, { ...f, kind: embedUrl(f.url) ? 'video' : 'link' }); setF({ title: '', url: '' }); reload(); } catch (err) { toast(err.message, 'error'); } };
   return (
     <div>
       <form className="card pad-sm row wrap" onSubmit={add} style={{ marginBottom: 16 }}>
-        <input className="input grow" style={{ minWidth: 160 }} required placeholder="Titre (ex. Cours vidéo ACP)" value={f.title} onChange={(e) => setF({ ...f, title: e.target.value })} />
+        <input className="input grow" style={{ minWidth: 160 }} required placeholder={t('Titre (ex. Cours vidéo ACP)')} value={f.title} onChange={(e) => setF({ ...f, title: e.target.value })} />
         <input className="input grow" style={{ minWidth: 220 }} required type="url" placeholder="https://www.youtube.com/watch?v=…" value={f.url} onChange={(e) => setF({ ...f, url: e.target.value })} />
-        <button className="btn primary"><Plus size={16} /> Ajouter</button>
+        <button className="btn primary"><Plus size={16} /> {t('Ajouter')}</button>
       </form>
-      <p className="subtle" style={{ marginBottom: 12 }}>Les vidéos YouTube et Vimeo sont intégrées via leurs lecteurs officiels (contenu sous la licence de leur auteur).</p>
+      <p className="subtle" style={{ marginBottom: 12 }}>{t('Les vidéos YouTube et Vimeo sont intégrées via leurs lecteurs officiels (contenu sous la licence de leur auteur).')}</p>
       <div className="grid g2">
         {resources.map((r) => {
           const src = embedUrl(r.url);
@@ -264,24 +263,24 @@ export default function ModuleWorkspace() {
   const daysLeft = m.exam_date ? Math.round((new Date(m.exam_date) - new Date(new Date().toISOString().slice(0, 10))) / 86400000) : null;
   return (
     <div>
-      <AiOffNotice />
+      <AiOffNotice adminOnly />
       <div className="card mod-card" style={{ '--mc': m.color, marginBottom: 16 }}>
         <div className="row wrap" style={{ gap: 20 }}>
           <div className="icon-tile" style={{ background: m.color, width: 56, height: 56, borderRadius: 18 }}><BookOpen size={26} /></div>
           <div className="grow" style={{ minWidth: 200 }}>
             <h1>{m.name}</h1>
-            <div className="muted">{[m.code, m.professor].filter(Boolean).join(' · ') || '—'}{m.exam_date ? ` · Examen le ${fmtDate(m.exam_date, locale)}${daysLeft >= 0 ? ` (J-${daysLeft})` : ''}` : ''}</div>
+            <div className="muted">{[m.code, m.professor].filter(Boolean).join(' · ') || '—'}{m.exam_date ? ` · ${t('Examen le {d}', { d: fmtDate(m.exam_date, locale) })}${daysLeft >= 0 ? ` (${t('J-{n}', { n: daysLeft })})` : ''}` : ''}</div>
           </div>
           <div className="row wrap" style={{ gap: 20 }}>
-            <div className="stat"><span className="v">{s.lessons_studied}/{s.lessons}</span><span className="l">{t('lesson')}s</span></div>
-            <div className="stat"><span className="v">{s.quiz_average != null ? s.quiz_average + '%' : '—'}</span><span className="l">Quiz</span></div>
+            <div className="stat"><span className="v">{s.lessons_studied}/{s.lessons}</span><span className="l">{t('Leçons')}</span></div>
+            <div className="stat"><span className="v">{s.quiz_average != null ? s.quiz_average + '%' : '—'}</span><span className="l">{t('Quiz')}</span></div>
             <div className="stat"><span className="v">{s.flashcards_due}</span><span className="l">{t('due_cards')}</span></div>
             <Ring value={s.progress} size={64} />
             <button className="btn ghost icon" onClick={() => setEditing(true)} title={t('edit')}><Settings2 size={18} /></button>
           </div>
         </div>
         {daysLeft != null && daysLeft >= 0 && daysLeft <= 7 && (
-          <div className="notice warn" style={{ marginTop: 14 }}><AlertTriangle size={18} /><span>Examen dans {daysLeft} jour(s). <Link to={`/revision?new=1&module=${m.id}`} style={{ fontWeight: 700, color: 'var(--warn)' }}>Lancer le mode Rattrapage →</Link></span></div>
+          <div className="notice warn" style={{ marginTop: 14 }}><AlertTriangle size={18} /><span>{t('Examen dans {n} jour(s).', { n: daysLeft })} <Link to={`/revision?new=1&module=${m.id}`} style={{ fontWeight: 700, color: 'var(--warn)' }}>{t('Lancer le mode Rattrapage →')}</Link></span></div>
         )}
       </div>
       <Tabs tabs={tabs} value={tab} onChange={(v) => setParams({ tab: v })} />
@@ -298,7 +297,7 @@ export default function ModuleWorkspace() {
       <Modal open={editing} onClose={() => setEditing(false)} title={t('edit')}>
         <ModuleForm initial={m} units={org.data?.units || []} onCancel={() => setEditing(false)} onSaved={() => { setEditing(false); reload(); }} />
         <hr className="sep" />
-        <button className="btn danger" onClick={async () => { if (confirm(`Supprimer définitivement le module « ${m.name} » avec ses documents, quiz et cartes ? Cette action est irréversible.`)) { await api.del(`/modules/${m.id}`); window.location.href = '/modules'; } }}><Trash2 size={16} /> Supprimer le module</button>
+        <button className="btn danger" onClick={async () => { if (confirm(t('Supprimer définitivement le module « {x} » avec ses documents, quiz et cartes ? Cette action est irréversible.', { x: m.name }))) { await api.del(`/modules/${m.id}`); window.location.href = '/modules'; } }}><Trash2 size={16} /> {t('Supprimer le module')}</button>
       </Modal>
     </div>
   );

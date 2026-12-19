@@ -29,6 +29,8 @@ test('SM-2 scheduling', () => {
 
 test('FTS query building is safe and accent/stopword aware', () => {
   assert.equal(buildFtsQuery('le la de'), null);
+  assert.equal(buildFtsQuery('joi'), '"joi"');
+  assert.equal(buildFtsQuery('tri joi', { typing: true }), '"tri" OR "joi"*');
   const q = buildFtsQuery('Qu\'est-ce que le "prétraitement" ? OR DROP');
   assert.ok(q.includes('"pretraitement"*'));
   assert.ok(!q.includes('""'));
@@ -96,4 +98,19 @@ test('document kind detection from file names', () => {
   assert.equal(guessKind('Examen blanc Web Mining.pdf'), 'exam');
   assert.equal(guessKind('Cours NLP Chapitre 1.pdf'), 'course');
   assert.equal(guessKind('Memo_Selenium.pdf'), 'notes');
+});
+
+test('definitions are found in English courses too', async () => {
+  const { findDefinitions } = await import('../server/services/structure.js');
+  const one = findDefinitions('Primary keys\nDefinition of the primary key: A primary key is an attribute that identifies each row uniquely.\n');
+  assert.deepEqual(one.map((d) => d.term), ['primary key']);
+  assert.match(one[0].body, /^A primary key is an attribute/);
+  assert.deepEqual(findDefinitions('Definition: Recursion is a technique where a function calls itself on a smaller problem.\n').map((d) => d.term), ['Recursion']);
+  // French stays as it was, including words that begin with "de".
+  assert.deepEqual(findDefinitions('Définition de la clé primaire : Une clé primaire est un attribut qui identifie chaque ligne de façon unique.\n').map((d) => d.term), ['clé primaire']);
+  // The header of a table under the definition is not part of it.
+  assert.equal(findDefinitions('Definition of the key: A key is an attribute that identifies each row uniquely.\nid name\n')[0].body, 'A key is an attribute that identifies each row uniquely.');
+  assert.equal(findDefinitions('Definition of the join: A join is an operation that combines the rows of two tables using a shared condition.\nSELECT s.name, d.label FROM student s JOIN department d ON s.department_id = d.id;\n')[0].body, 'A join is an operation that combines the rows of two tables using a shared condition.');
+  // A slide that only announces definitions gives no card.
+  assert.equal(findDefinitions('Definitions\n1\n2\n').length, 0);
 });

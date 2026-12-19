@@ -67,7 +67,10 @@ export function createApp() {
   // Web app (built by Vite). SPA fallback for client-side routes.
   const dist = path.join(config.root, 'web', 'dist');
   if (fs.existsSync(dist)) {
-    app.use(express.static(dist, { index: false, maxAge: '1h', setHeaders: (res, p) => { if (p.endsWith('sw.js') || p.endsWith('index.html')) res.setHeader('Cache-Control', 'no-cache'); } }));
+    app.use(express.static(dist, { index: false, maxAge: '1h', setHeaders: (res, p) => {
+      if (p.endsWith('sw.js') || p.endsWith('index.html')) res.setHeader('Cache-Control', 'no-cache');
+      else if (p.includes(`${path.sep}assets${path.sep}`)) res.setHeader('Cache-Control', 'public, max-age=31536000, immutable');
+    } }));
     app.get(/^\/(?!api\/).*/, (_req, res) => res.sendFile(path.join(dist, 'index.html')));
   }
 
@@ -76,6 +79,7 @@ export function createApp() {
     let status = err.status || err.statusCode || 500;
     let message = err.message || 'Server error';
     if (err.code === 'LIMIT_FILE_SIZE') { status = 413; message = 'File too large'; }
+    else if (err.name === 'MulterError') { status = 400; message = 'Too many files at once (10 at most)'; }
     if (status >= 500) console.error(`[${req.method} ${req.path}]`, err);
     if (status >= 500 && config.isProd && !err.expose) message = 'Something went wrong on our side. Please retry.';
     if (res.headersSent) return res.end();

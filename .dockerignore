@@ -7,3 +7,4 @@ data
 tests
 *.log
 scripts/courses.local.js
+website

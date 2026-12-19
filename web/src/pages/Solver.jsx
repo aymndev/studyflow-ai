@@ -60,39 +60,39 @@ export default function Solver() {
 
   return (
     <div>
-      <div className="page-head"><div><h1>{t('solver')}</h1><p>Compréhension, théorie, méthode, solution détaillée, vérification, erreurs fréquentes et exercice similaire.</p></div></div>
+      <div className="page-head"><div><h1>{t('solver')}</h1><p>{t('Compréhension, théorie, méthode, solution détaillée, vérification, erreurs fréquentes et exercice similaire.')}</p></div></div>
       <AiOffNotice />
-      {locked && <div style={{ marginBottom: 16 }}><PlanLocked>Le solveur d’exercices fait partie des abonnements Pro et Premium.</PlanLocked></div>}
+      {locked && <div style={{ marginBottom: 16 }}><PlanLocked>{t('Le solveur d’exercices fait partie des abonnements Pro et Premium.')}</PlanLocked></div>}
       <div className="grid" style={{ gridTemplateColumns: 'minmax(0, 420px) minmax(0, 1fr)', alignItems: 'start' }}>
         <div className="col" style={{ gap: 16 }}>
           <Card>
-            {itemId ? <div className="notice" style={{ marginBottom: 12 }}><FileText size={18} /><span>Exercice sélectionné depuis ton module. Ajoute une précision si besoin.</span></div> : (
-              <Seg value={mode} onChange={setMode} options={[{ value: 'write', label: <><PenLine size={14} /> Écrire</> }, { value: 'photo', label: <><Camera size={14} /> Photo</> }, { value: 'document', label: <><FileText size={14} /> PDF</> }]} />
+            {itemId ? <div className="notice" style={{ marginBottom: 12 }}><FileText size={18} /><span>{t('Exercice sélectionné depuis ton module. Ajoute une précision si besoin.')}</span></div> : (
+              <Seg value={mode} onChange={setMode} options={[{ value: 'write', label: <><PenLine size={14} /> {t('Écrire')}</> }, { value: 'photo', label: <><Camera size={14} /> {t('Photo')}</> }, { value: 'document', label: <><FileText size={14} /> PDF</> }]} />
             )}
             <div style={{ marginTop: 14 }}>
-              <div className="field"><label className="label">Module (pour utiliser ton cours)</label>
+              <div className="field"><label className="label">{t('Module (pour utiliser ton cours)')}</label>
                 <select className="select" value={moduleId} onChange={(e) => { setModuleId(e.target.value); setDocId(''); }}><option value="">—</option>{mods.data?.modules.map((m) => <option key={m.id} value={m.id}>{m.name}</option>)}</select></div>
               {mode === 'photo' && !itemId && (
-                <div className="field"><label className="label">Photo ou capture de l’exercice</label>
+                <div className="field"><label className="label">{t('Photo ou capture de l’exercice')}</label>
                   <input className="input" style={{ paddingTop: 8 }} type="file" accept="image/*" capture="environment" onChange={(e) => setImage(e.target.files[0] || null)} />
                   {image && <img src={URL.createObjectURL(image)} alt="" style={{ marginTop: 8, borderRadius: 12, maxHeight: 220, objectFit: 'contain', width: '100%' }} />}</div>
               )}
               {mode === 'document' && !itemId && (
                 <div className="grid" style={{ gridTemplateColumns: '1fr 90px', gap: 8 }}>
-                  <div className="field"><label className="label">Document</label><select className="select" value={docId} onChange={(e) => setDocId(e.target.value)} disabled={!moduleId}><option value="">—</option>{docs.data?.documents.map((d) => <option key={d.id} value={d.id}>{d.title}</option>)}</select></div>
+                  <div className="field"><label className="label">{t('Document')}</label><select className="select" value={docId} onChange={(e) => setDocId(e.target.value)} disabled={!moduleId}><option value="">—</option>{docs.data?.documents.map((d) => <option key={d.id} value={d.id}>{d.title}</option>)}</select></div>
                   <div className="field"><label className="label">{t('page')}</label><input className="input" type="number" min="1" value={page} onChange={(e) => setPage(e.target.value)} /></div>
                 </div>
               )}
-              <div className="field"><label className="label">{mode === 'write' && !itemId ? 'Énoncé de l’exercice' : 'Précision (facultatif)'}</label>
-                <textarea className="textarea" rows={mode === 'write' ? 8 : 3} value={text} onChange={(e) => setText(e.target.value)} placeholder={mode === 'write' ? 'Ex. Calculer les coefficients β0 et β1 de la droite de régression pour les points (1,2), (2,4), (3,5)…' : 'Ex. seulement la question 2'} /></div>
+              <div className="field"><label className="label">{t(mode === 'write' && !itemId ? 'Énoncé de l’exercice' : 'Précision (facultatif)')}</label>
+                <textarea className="textarea" rows={mode === 'write' ? 8 : 3} value={text} onChange={(e) => setText(e.target.value)} placeholder={t(mode === 'write' ? 'Ex. Calculer les coefficients β0 et β1 de la droite de régression pour les points (1,2), (2,4), (3,5)…' : 'Ex. seulement la question 2')} /></div>
               <div className="row wrap" style={{ gap: 8 }}>
-                <Seg value={detail} onChange={setDetail} options={[{ value: 'full', label: 'Solution complète' }, { value: 'hints', label: <><Lightbulb size={14} /> Indices seulement</> }]} />
+                <Seg value={detail} onChange={setDetail} options={[{ value: 'full', label: t('Solution complète') }, { value: 'hints', label: <><Lightbulb size={14} /> {t('Indices seulement')}</> }]} />
                 <select className="select" style={{ width: 'auto' }} value={lang} onChange={(e) => setLang(e.target.value)}>{EXPLAIN_LANGS.map((x) => <option key={x.code} value={x.code}>{x.label}</option>)}</select>
               </div>
-              <button className="btn primary lg block" style={{ marginTop: 14 }} disabled={!canSolve} onClick={solve}>{busy ? <><Spinner /> Résolution…</> : <><Calculator size={18} /> Résoudre pas à pas</>}</button>
+              <button className="btn primary lg block" style={{ marginTop: 14 }} disabled={!canSolve} onClick={solve}>{busy ? <><Spinner /> {t('Résolution…')}</> : <><Calculator size={18} /> {t('Résoudre pas à pas')}</>}</button>
             </div>
           </Card>
-          <Card title="Historique" icon={History}>
+          <Card title={t('Historique')} icon={History}>
             <div className="list">
               {history.data?.conversations.slice(0, 8).map((c) => (
                 <button key={c.id} className="list-item" onClick={async () => { const r = await api.get(`/ai/conversations/${c.id}`); setAnswer(r.messages.find((m) => m.role === 'assistant')?.content || ''); setSources(r.messages.find((m) => m.role === 'assistant')?.sources || []); setTools([]); }}>
@@ -106,20 +106,20 @@ export default function Solver() {
 
         <div>
           {!answer && !busy ? (
-            <Card><div className="empty"><Calculator size={40} strokeWidth={1.5} /><h3>Mathématiques, statistiques, physique, programmation, électronique, économie…</h3><p>Chaque calcul est expliqué ; les résultats numériques et le code sont vérifiés par exécution de code quand c’est utile.</p></div></Card>
+            <Card><div className="empty"><Calculator size={40} strokeWidth={1.5} /><h3>{t('Mathématiques, statistiques, physique, programmation, électronique, économie…')}</h3><p>{t('Chaque calcul est expliqué ; les résultats numériques et le code sont vérifiés par exécution de code quand c’est utile.')}</p></div></Card>
           ) : (
             <Card>
               <div className="row between" style={{ marginBottom: 10 }}>
-                <div className="row" style={{ gap: 8 }}><Sparkles size={16} color="var(--brand)" /><b>Solution</b>{busy && <Spinner />}</div>
+                <div className="row" style={{ gap: 8 }}><Sparkles size={16} color="var(--brand)" /><b>{t('Solution')}</b>{busy && <Spinner />}</div>
                 <div className="row" style={{ gap: 4 }}>
                   {busy && <button className="btn sm" onClick={() => { abort.current?.(); setBusy(false); }}><Square size={12} /> {t('stop')}</button>}
                   {!busy && speaker.supported && <button className="btn ghost icon sm" onClick={() => (speaker.speaking ? speaker.stop() : speaker.speak(answer, lang))}>{speaker.speaking ? <VolumeX size={15} /> : <Volume2 size={15} />}</button>}
-                  {!busy && <button className="btn sm" onClick={async () => { await api.post('/study/notes', { kind: 'favorite_exercise', module_id: moduleId ? Number(moduleId) : null, title: (text || 'Exercice').slice(0, 120), content: answer }); toast('Ajouté aux exercices favoris', 'success'); }}><Bookmark size={14} /> {t('save')}</button>}
+                  {!busy && <button className="btn sm" onClick={async () => { await api.post('/study/notes', { kind: 'favorite_exercise', module_id: moduleId ? Number(moduleId) : null, title: (text || t('Exercice')).slice(0, 120), content: answer }); toast(t('Ajouté aux exercices favoris'), 'success'); }}><Bookmark size={14} /> {t('save')}</button>}
                 </div>
               </div>
               {!!codeRuns.length && (
                 <details className="card pad-sm" style={{ marginBottom: 12, background: 'var(--surface-2)' }}>
-                  <summary className="row" style={{ gap: 8, cursor: 'pointer' }}><Terminal size={15} /> Vérification par exécution de code ({codeRuns.filter((x) => x.type === 'tool_result').length})</summary>
+                  <summary className="row" style={{ gap: 8, cursor: 'pointer' }}><Terminal size={15} /> {t('Vérification par exécution de code ({n})', { n: codeRuns.filter((x) => x.type === 'tool_result').length })}</summary>
                   {codeRuns.map((x, i) => x.type === 'tool_input'
                     ? <pre key={i} className="md" style={{ background: 'var(--code-bg)', color: '#e2e8f0', padding: 10, borderRadius: 10, overflow: 'auto', fontSize: '.8rem' }}>{x.input.command || x.input.code || JSON.stringify(x.input, null, 2)}</pre>
                     : <pre key={i} style={{ fontSize: '.8rem', whiteSpace: 'pre-wrap', color: x.return_code ? 'var(--bad)' : 'var(--text-2)' }}>{x.stdout || x.stderr || '(no output)'}</pre>)}

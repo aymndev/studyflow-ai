@@ -155,7 +155,7 @@ r.post('/', ah(async (req, res) => {
 
   const planId = db.transaction(() => {
     const id = db.prepare('INSERT INTO revision_plans(user_id, title, exam_date, hours_per_day, module_ids, level, difficult, generated_by) VALUES (?,?,?,?,?,?,?,?)')
-      .run(req.user.id, `Rattrapage — ${modules.map((m) => m.name).join(', ')}`, b.exam_date, b.hours_per_day, JSON.stringify(b.module_ids), b.level, JSON.stringify(b.difficult_chapter_ids), generatedBy).lastInsertRowid;
+      .run(req.user.id, msg(req.user.locale, 'plan_title', modules.map((m) => m.name).join(', ')), b.exam_date, b.hours_per_day, JSON.stringify(b.module_ids), b.level, JSON.stringify(b.difficult_chapter_ids), generatedBy).lastInsertRowid;
     const ins = db.prepare('INSERT INTO revision_tasks(plan_id, day, position, title, detail, kind, priority, minutes, module_id, chapter_id) VALUES (?,?,?,?,?,?,?,?,?,?)');
     for (const t of tasks) ins.run(id, t.day, t.position, t.title, t.detail, t.kind, t.priority, t.minutes, t.module_id ?? null, t.chapter_id ?? null);
     return id;

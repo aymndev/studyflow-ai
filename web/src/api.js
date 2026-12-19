@@ -1,4 +1,8 @@
 // Thin client for the StudyFlow API (cookie session) + server-sent-events reader.
+import { serverMessage } from './i18n-text.js';
+
+const localize = (message) => serverMessage(message, document.documentElement.lang);
+const call = (url, init) => fetch(url, { credentials: 'same-origin', ...init }).catch((e) => { throw new ApiError(0, localize('Failed to fetch'), e.name); }).then(handle);
 
 export class ApiError extends Error {
   constructor(status, message, code) { super(message); this.status = status; this.code = code; }
@@ -12,18 +16,18 @@ async function handle(res) {
   const data = await res.json().catch(() => ({}));
   if (!res.ok) {
     if (res.status === 401) onUnauthorized();
-    throw new ApiError(res.status, data.error || `Request failed (${res.status})`, data.code);
+    throw new ApiError(res.status, localize(data.error) || `Request failed (${res.status})`, data.code);
   }
   return data;
 }
 
 export const api = {
-  get: (url) => fetch(`/api${url}`, { credentials: 'same-origin' }).then(handle),
-  del: (url) => fetch(`/api${url}`, { method: 'DELETE', credentials: 'same-origin' }).then(handle),
-  post: (url, body) => fetch(`/api${url}`, { method: 'POST', credentials: 'same-origin', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body ?? {}) }).then(handle),
-  patch: (url, body) => fetch(`/api${url}`, { method: 'PATCH', credentials: 'same-origin', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body ?? {}) }).then(handle),
-  put: (url, body) => fetch(`/api${url}`, { method: 'PUT', credentials: 'same-origin', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body ?? {}) }).then(handle),
-  form: (url, formData) => fetch(`/api${url}`, { method: 'POST', credentials: 'same-origin', body: formData }).then(handle),
+  get: (url) => call(`/api${url}`),
+  del: (url) => call(`/api${url}`, { method: 'DELETE' }),
+  post: (url, body) => call(`/api${url}`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body ?? {}) }),
+  patch: (url, body) => call(`/api${url}`, { method: 'PATCH', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body ?? {}) }),
+  put: (url, body) => call(`/api${url}`, { method: 'PUT', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body ?? {}) }),
+  form: (url, formData) => call(`/api${url}`, { method: 'POST', body: formData }),
 };
 
 /**
@@ -44,7 +48,7 @@ export function stream(url, body, handlers, { form = false } = {}) {
       if (!type.includes('text/event-stream')) {
         const data = await res.json().catch(() => ({}));
         if (res.status === 401) onUnauthorized();
-        handlers.error?.({ message: data.error || `Request failed (${res.status})`, code: data.code, status: res.status });
+        handlers.error?.({ message: localize(data.error) || `Request failed (${res.status})`, code: data.code, status: res.status });
         return;
       }
       const reader = res.body.getReader();
@@ -64,11 +68,11 @@ export function stream(url, body, handlers, { form = false } = {}) {
             else if (line.startsWith('data: ')) data += line.slice(6);
           }
           if (!data) continue;
-          try { handlers[event]?.(JSON.parse(data)); } catch (e) { console.error(e); }
+          try { const d = JSON.parse(data); if (event === 'error') d.message = localize(d.message); handlers[event]?.(d); } catch (e) { console.error(e); }
         }
       }
     } catch (e) {
-      if (e.name !== 'AbortError') handlers.error?.({ message: navigator.onLine ? e.message : 'You are offline. AI features need a connection.' });
+      if (e.name !== 'AbortError') handlers.error?.({ message: localize(navigator.onLine ? e.message : 'You are offline. AI features need a connection.') });
     } finally {
       handlers.finally?.();
     }

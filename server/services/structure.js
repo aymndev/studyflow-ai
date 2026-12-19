@@ -100,10 +100,10 @@ export function ruleBasedStructure(pages, docTitle) {
 }
 
 const TOC_RE = /^\s*(plan|sommaire|outline|table des mati[eè]res|contents?)\b/i;
-const DEF_RE = /\bd[ée]finitions?\b(?:[ \t]+(?:du|de la|de l['’]|des|de|d['’])[ \t]*([^\n:]{2,60}?))?[ \t]*(?::|\n|[-–][ \t])\s*([\s\S]{20,700}?)(?:\n[ \t]*\n|$)/gi;
+const DEF_RE = /\bd[ée]finitions?\b(?:[ \t]+(?:of the[ \t]|of an?[ \t]|of[ \t]|du|de la|de l['’]|des|de|d['’])[ \t]*([^\n:]{2,60}?))?[ \t]*(?::|\n|[-–][ \t])\s*([\s\S]{20,700}?)(?:\n[ \t]*\n|$)/gi;
 const LEADING_NOISE = /^(?:\s*(?:\d{1,2}\/\d{1,2}\/\d{2,4}|\d{1,3}|[•▪●◦\-–*]))+\s*/;
 
-/** "Définition [du TERME] : texte" blocks. Rejects fragments, tables of contents and slide footers. */
+/** "Définition [du TERME] : texte" and "Definition [of TERM]: text" blocks. Rejects fragments, tables of contents and slide footers. */
 export function findDefinitions(text) {
   const out = [];
   let m;
@@ -113,19 +113,22 @@ export function findDefinitions(text) {
     let body = m[2].replace(LEADING_NOISE, '').replace(/\s+/g, ' ').trim();
     // A body that is cut mid-sentence: keep up to the last full stop when there is one.
     if (body.length > 160 && !/[.!?»)]$/.test(body)) {
-      const stop = body.search(/[.!?](?=[^.!?]*$)/);
+      const stop = [...body.matchAll(/[.!?](?=\s|$)/g)].at(-1)?.index ?? -1; // not the dots inside "f.id"
       if (stop > 60) body = body.slice(0, stop + 1);
     }
+    // A complete sentence followed by a few loose words: the start of a table or figure, not the definition.
+    const loose = body.match(/^(.{40,}[.!?])\s+([^.!?»)]{1,60})$/);
+    if (loose && loose[2].split(/\s+/).length <= 6) body = loose[1];
     term = term.replace(/[\s,.;:•-]+$/, '').replace(/\s+selon$/i, '');
-    if (/\d+\s+[A-ZÉ]/.test(term) || /\d{1,2}\/\d{1,2}\/\d{2,4}/.test(term) || /\b(selon|par|pour|de|du|des|et)$/i.test(term)) term = '';
-    // No explicit term: take the subject of "X est / sont / désigne …" when the sentence has one.
+    if (/\d+\s+[A-ZÉ]/.test(term) || /\d{1,2}\/\d{1,2}\/\d{2,4}/.test(term) || /\b(selon|par|pour|de|du|des|et|of|by|for|and|the)$/i.test(term)) term = '';
+    // No explicit term: take the subject of "X est / sont / désigne …" or "X is / are / refers to …" when the sentence has one.
     if (!term) {
-      const subj = body.match(/^(?:(?:le|la|les|un|une)\s+|l['’])?([^.,;:•]{2,70}?)\s+(?:est|sont|désigne|designe|consiste|signifie|représente|represente|correspond)\b/i);
+      const subj = body.match(/^(?:(?:le|la|les|un|une|an?|the)\s+|l['’])?([^.,;:•]{2,70}?)\s+(?:est|sont|désigne|designe|consiste|signifie|représente|represente|correspond|is|are|means|refers to|denotes|describes|consists of)\b/i);
       if (subj && subj[1].split(/\s+/).length <= 8) term = subj[1].trim();
     }
     const words = body.split(/\s+/).filter((w) => /[a-zA-Zà-ÿ]{2,}/.test(w));
     const letters = (body.match(/[a-zA-Zà-ÿ]/g) || []).length;
-    if (!/^[A-ZÀ-ÝÉ«"“]/.test(body) && !/^(un|une|le|la|les|l['’]|c['’]est|ensemble|processus|on appelle)\b/i.test(body)) continue;
+    if (!/^[A-ZÀ-ÝÉ«"“]/.test(body) && !/^(un|une|le|la|les|l['’]|c['’]est|ensemble|processus|on appelle|an?|the|set of|process)\b/i.test(body)) continue;
     if (words.length < 6 || letters / body.length < 0.6) continue;
     if (/\d{1,2}\/\d{1,2}\/\d{2,4}/.test(body.slice(0, 40)) && words.length < 12) continue;
     out.push({ term, body });

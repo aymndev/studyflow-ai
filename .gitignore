@@ -4,3 +4,7 @@ web/dist/
 data/
 .env
 scripts/courses.local.js
+
+# Website: the built pages and the videos are published on their own branch
+website/dist/
+website/media/*.mp4

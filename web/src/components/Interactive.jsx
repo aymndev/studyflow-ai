@@ -43,6 +43,7 @@ export function Mermaid({ code, caption }) {
 
 // ------------------------------------------------------------------ live formula
 export function FormulaPlayground({ formula }) {
+  const { t } = useApp();
   const math = useMath();
   const [vals, setVals] = useState(() => Object.fromEntries((formula.variables || []).map((v) => [v.symbol, v.default_value])));
   const compiled = useMemo(() => { if (!math || !formula.expression) return null; try { return math.compile(formula.expression); } catch { return null; } }, [math, formula.expression]);
@@ -63,17 +64,18 @@ export function FormulaPlayground({ formula }) {
       ))}
       {formula.expression && (
         <div className="row between" style={{ marginTop: 12, paddingTop: 12, borderTop: '1px solid var(--border)' }}>
-          <span className="muted">{formula.result_label || 'Résultat'}</span>
+          <span className="muted">{formula.result_label || t('Résultat')}</span>
           <span className="result">{!math ? '…' : err || result == null || Number.isNaN(result) ? '—' : Number.isInteger(result) ? result : result.toPrecision(6).replace(/\.?0+$/, '')}</span>
         </div>
       )}
-      <button className="btn ghost sm" style={{ marginTop: 6 }} onClick={() => setVals(Object.fromEntries((formula.variables || []).map((v) => [v.symbol, v.default_value])))}><RotateCcw size={14} /> Réinitialiser</button>
+      <button className="btn ghost sm" style={{ marginTop: 6 }} onClick={() => setVals(Object.fromEntries((formula.variables || []).map((v) => [v.symbol, v.default_value])))}><RotateCcw size={14} /> {t('Réinitialiser')}</button>
     </div>
   );
 }
 
 // ------------------------------------------------------------------ function plot with adjustable parameters
 export function GraphPlot({ graph }) {
+  const { t } = useApp();
   const math = useMath();
   const [params, setParams] = useState(() => Object.fromEntries((graph.params || []).map((p) => [p.name, p.default_value])));
   const [hover, setHover] = useState(null);
@@ -90,7 +92,7 @@ export function GraphPlot({ graph }) {
     return out;
   }, [compiled, params, graph.x_min, graph.x_max]);
   if (!math) return <div className="skeleton" style={{ height: 200 }} />;
-  if (!compiled) return <p className="subtle">Expression invalide : {graph.expression}</p>;
+  if (!compiled) return <p className="subtle">{t('Expression invalide : {x}', { x: graph.expression })}</p>;
   const ys = pts.map((p) => p[1]);
   let yMin = Math.min(...ys, 0), yMax = Math.max(...ys, 1);
   if (yMax - yMin < 1e-9) { yMax += 1; yMin -= 1; }
@@ -203,7 +205,7 @@ export function CheckQuestion({ check, onAnswered, conceptLabel }) {
   return (
     <div className="col" style={{ gap: 10 }}>
       <Markdown text={check.question} />
-      {multi && <span className="subtle">Plusieurs réponses possibles</span>}
+      {multi && <span className="subtle">{t('Plusieurs réponses possibles')}</span>}
       {(check.kind === 'mcq' || check.kind === 'true_false') && (
         <div className="col" style={{ gap: 8 }}>
           {check.options.map((o, i) => {
@@ -249,7 +251,7 @@ export function CheckQuestion({ check, onAnswered, conceptLabel }) {
           {result != null && <b>{result ? t('correct') + ' ✓' : t('incorrect')}</b>}
           {(reveal || result === false) && check.kind === 'ordering' && <ol style={{ margin: '6px 0' }}>{check.order.map((o) => <li key={o}>{o}</li>)}</ol>}
           {(reveal || result === false) && check.kind === 'matching' && <ul style={{ margin: '6px 0' }}>{check.pairs.map((p) => <li key={p.left}>{p.left} → {p.right}</li>)}</ul>}
-          {(reveal || result === false) && (check.kind === 'fill_blank' || check.kind === 'numeric') && <div>Réponse : <b>{check.accepted_answers?.join(' / ')}</b></div>}
+          {(reveal || result === false) && (check.kind === 'fill_blank' || check.kind === 'numeric') && <div>{t('Réponse :')} <b>{check.accepted_answers?.join(' / ')}</b></div>}
           <Markdown text={check.explanation} />
         </div>
       )}

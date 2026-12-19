@@ -3,7 +3,7 @@ import {
   PlayCircle, FileText, Calculator, ListChecks, GraduationCap, CalendarClock, Flame, Target, Layers, AlertTriangle, Sparkles, BookOpen, Siren, ArrowRight, Clock,
 } from 'lucide-react';
 import { useApp, useFetch } from '../store.jsx';
-import { Card, Progress, Ring, Empty, Loading, ErrorState, AiOffNotice, BarChart, fmtDate, KIND_LABEL } from '../components/ui.jsx';
+import { Card, Progress, Ring, Empty, Loading, ErrorState, AiOffNotice, BarChart, fmtDate, KIND_LABEL, STATUS_LABEL, LIMIT_LABEL } from '../components/ui.jsx';
 
 function greeting(t) {
   const h = new Date().getHours();
@@ -34,14 +34,14 @@ export default function Dashboard() {
 
   return (
     <div>
-      <AiOffNotice />
+      <AiOffNotice adminOnly />
       <section className="hero" style={{ marginBottom: 20 }}>
         <div className="row between wrap" style={{ position: 'relative', zIndex: 1, gap: 24 }}>
           <div>
             <div className="muted" style={{ fontWeight: 600 }}>{greeting(t)}{d.semester ? ` · ${d.semester.name}` : ''}</div>
             <h1 style={{ fontSize: '2rem', margin: '4px 0 8px' }}>{d.user.name} 👋</h1>
             <p className="muted" style={{ maxWidth: 520, margin: 0 }}>
-              {d.modules.length ? `${d.modules.length} modules · ${d.totals.documents} documents · ${d.totals.lessons_studied} leçons étudiées` : 'Commence par créer tes modules et importer tes cours.'}
+              {d.modules.length ? t('{m} modules · {d} documents · {l} leçons étudiées', { m: d.modules.length, d: d.totals.documents, l: d.totals.lessons_studied }) : t('Commence par créer tes modules et importer tes cours.')}
             </p>
           </div>
           <div className="row" style={{ gap: 20 }}>
@@ -58,7 +58,7 @@ export default function Dashboard() {
       </section>
 
       <h2 style={{ margin: '8px 0 12px' }}>{t('quick_study')}</h2>
-      <div className="grid g4" style={{ marginBottom: 24 }}>
+      <div className="grid g4 quick" style={{ marginBottom: 24 }}>
         {quick.map((q) => (
           <button key={q.label} className="card hover pad-sm" onClick={q.onClick} style={{ textAlign: 'start', border: '1px solid var(--border)' }}>
             <div className="icon-tile soft" style={{ marginBottom: 10 }}><q.icon size={20} /></div>
@@ -83,7 +83,7 @@ export default function Dashboard() {
         )}
 
         <Card title={t('recommended')} icon={Sparkles}>
-          {d.recommendations.length === 0 ? <p className="muted">Importe un cours pour recevoir des recommandations.</p> : (
+          {d.recommendations.length === 0 ? <p className="muted">{t('Importe un cours pour recevoir des recommandations.')}</p> : (
             <div className="list">
               {d.recommendations.map((r, i) => (
                 <Link key={i} to={r.link} className="list-item">
@@ -97,13 +97,13 @@ export default function Dashboard() {
         </Card>
 
         <Card title={t('upcoming_exams')} icon={CalendarClock} action={<Link className="btn sm ghost" to="/modules">{t('modules')}</Link>}>
-          {d.upcoming_exams.length === 0 ? <p className="muted">Ajoute la date d’examen de tes modules pour voir le compte à rebours.</p> : (
+          {d.upcoming_exams.length === 0 ? <p className="muted">{t('Ajoute la date d’examen de tes modules pour voir le compte à rebours.')}</p> : (
             <div className="list">
               {d.upcoming_exams.map((x) => (
                 <Link key={x.module_id} to={`/modules/${x.module_id}`} className="list-item">
                   <span className="mod-swatch" style={{ background: x.color }} />
                   <div className="grow"><div style={{ fontWeight: 600 }}>{x.name}</div><div className="subtle">{fmtDate(x.exam_date, locale)}</div></div>
-                  <span className={`badge ${x.days_left <= 3 ? 'bad' : x.days_left <= 7 ? 'warn' : ''}`}>J-{x.days_left}</span>
+                  <span className={`badge ${x.days_left <= 3 ? 'bad' : x.days_left <= 7 ? 'warn' : ''}`}>{t('J-{n}', { n: x.days_left })}</span>
                 </Link>
               ))}
             </div>
@@ -111,7 +111,7 @@ export default function Dashboard() {
         </Card>
 
         <Card title={t('study_time')} icon={Clock} action={<span className="subtle">{t('this_week')} : {d.totals.minutes_week} {t('minutes')}</span>}>
-          <BarChart data={days} valueLabel={(v) => `${v} min`} />
+          <BarChart data={days} valueLabel={(v) => t('{n} min', { n: v })} />
         </Card>
 
         <Card title={t('modules')} icon={BookOpen} className="span-2" action={<Link className="btn sm ghost" to="/modules">{t('all')}</Link>}>
@@ -120,7 +120,7 @@ export default function Dashboard() {
               {d.modules.map((m) => (
                 <Link key={m.id} to={`/modules/${m.id}`} className="card hover pad-sm mod-card" style={{ '--mc': m.color }}>
                   <div className="row between"><b className="truncate">{m.name}</b><span className="subtle">{m.stats.progress}%</span></div>
-                  <div className="subtle" style={{ margin: '4px 0 10px' }}>{m.stats.documents} docs · {m.stats.lessons} leçons{m.stats.quiz_average != null ? ` · quiz ${m.stats.quiz_average}%` : ''}</div>
+                  <div className="subtle" style={{ margin: '4px 0 10px' }}>{t('{n} docs', { n: m.stats.documents })} · {t('{n} leçons', { n: m.stats.lessons })}{m.stats.quiz_average != null ? ` · ${t('quiz {n}%', { n: m.stats.quiz_average })}` : ''}</div>
                   <Progress value={m.stats.progress} />
                 </Link>
               ))}
@@ -139,30 +139,30 @@ export default function Dashboard() {
         <Card title={t('recent_documents')} icon={FileText}>
           {d.recent_documents.length === 0 ? <p className="muted">{t('no_data')}</p> : (
             <div className="list">{d.recent_documents.map((x) => (
-              <Link key={x.id} to={`/documents/${x.id}`} className="list-item"><FileText size={16} className="subtle" /><div className="grow" style={{ minWidth: 0 }}><div className="truncate" style={{ fontWeight: 600 }}>{x.title}</div><div className="subtle">{x.module_name} · {KIND_LABEL[x.kind]} · {x.pages} p.</div></div>{x.status !== 'ready' && <span className="badge warn">{x.status}</span>}</Link>
+              <Link key={x.id} to={`/documents/${x.id}`} className="list-item"><FileText size={16} className="subtle" /><div className="grow" style={{ minWidth: 0 }}><div className="truncate" style={{ fontWeight: 600 }}>{x.title}</div><div className="subtle">{x.module_name} · {t(KIND_LABEL[x.kind])} · {x.pages} p.</div></div>{x.status !== 'ready' && <span className="badge warn">{t(STATUS_LABEL[x.status] || x.status)}</span>}</Link>
             ))}</div>
           )}
         </Card>
 
         <Card title={t('weak_points')} icon={Target}>
-          {d.weak_concepts.length === 0 ? <p className="muted">Fais des quiz : tes points faibles apparaîtront ici.</p> : (
+          {d.weak_concepts.length === 0 ? <p className="muted">{t('Fais des quiz : tes points faibles apparaîtront ici.')}</p> : (
             <div className="list">{d.weak_concepts.map((w) => (
-              <Link key={w.concept + w.module_id} to={`/modules/${w.module_id}?tab=chat&ask=${encodeURIComponent('Réexplique-moi autrement : ' + w.concept)}`} className="list-item">
+              <Link key={w.concept + w.module_id} to={`/modules/${w.module_id}?tab=chat&ask=${encodeURIComponent(t('Réexplique-moi autrement : {x}', { x: w.concept }))}`} className="list-item">
                 <AlertTriangle size={16} color="var(--warn)" /><div className="grow"><div style={{ fontWeight: 600 }}>{w.concept}</div><div className="subtle">{w.module_name} · {w.wrong} ✗ / {w.correct} ✓</div></div>
               </Link>
             ))}</div>
           )}
-          {!!d.weak_modules.length && <p className="subtle" style={{ marginTop: 10 }}>Modules à renforcer : {d.weak_modules.map((m) => `${m.name} (${m.quiz_average}%)`).join(', ')}</p>}
+          {!!d.weak_modules.length && <p className="subtle" style={{ marginTop: 10 }}>{t('Modules à renforcer : {x}', { x: d.weak_modules.map((m) => `${m.name} (${m.quiz_average}%)`).join(', ') })}</p>}
         </Card>
 
         <Card title={t('usage')} icon={Target}>
           {Object.entries(d.usage.limits).map(([k, v]) => (
             <div key={k} style={{ marginBottom: 10 }}>
-              <div className="row between subtle"><span>{k.replace(/_/g, ' ')}</span><span>{v.used} / {v.limit}</span></div>
+              <div className="row between subtle"><span>{t(LIMIT_LABEL[k] || k)}</span><span>{v.used} / {v.limit}</span></div>
               <Progress value={(v.used / Math.max(1, v.limit)) * 100} height={6} />
             </div>
           ))}
-          <Link to="/settings?tab=plan" className="subtle" style={{ color: 'var(--brand)' }}>{t('plan')} : {d.usage.label} →</Link>
+          <Link to="/settings?tab=plan" className="subtle" style={{ color: 'var(--brand)' }}>{t('plan')} : {d.usage.label}</Link>
         </Card>
       </div>
     </div>

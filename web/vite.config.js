@@ -6,7 +6,8 @@ export default defineConfig({
   server: { port: 5173, proxy: { '/api': { target: 'http://localhost:4000', changeOrigin: false } } },
   build: {
     outDir: 'dist',
-    chunkSizeWarningLimit: 2500,
-    rollupOptions: { output: { manualChunks: (id) => (id.includes('mermaid') || id.includes('cytoscape') || id.includes('d3') ? 'mermaid' : id.includes('mathjs') ? 'mathjs' : id.includes('katex') ? 'katex' : undefined) } },
+    // Mermaid and mathjs load on demand. Don't group them by hand: shared helpers would land in their chunk,
+    // and the sign-in page would download 2.5 MB it never uses.
+    chunkSizeWarningLimit: 1000,
   },
 });
